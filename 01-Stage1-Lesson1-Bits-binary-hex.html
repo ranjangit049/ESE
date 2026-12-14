@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bits, binary and hex</title>
+<meta name="claude:search" content="Stage 1, lesson 1 of an embedded systems course: how hardware stores numbers as bits, and how to read binary and hexadecimal by sight. It opens with feedback on the previous chapter's self-check answers, then covers voltage levels, powers of two, conversions, a microcontroller memory map and decoding real register values, with an interactive 32-bit register explorer, exercises with answers and self-check questions. Styled like a chip reference manual with a navy title band. Also a number systems tutorial and study notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Mono:wght@400;500;700&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE study notes for one learner: patient and exact; every number can be checked in ST's reference manual
+   IDEA a page from a chip reference manual: register diagrams with bit numbers, ruled tables, numbered figures
+   PICTURE one 32-bit register value shown three ways, each hex digit standing over its four bits; later a live register explorer
+   COLOUR oxford blue #0b1f4b band, white panels, blue for set bits, magenta #e0115f only for corrections; night #070f26
+   TYPE Red Hat Display 700 headings, Red Hat Text body, Red Hat Mono for every hex and binary number
+   LAYOUT title band with the summary figure; one row of section links; sections in a 1240px column; phones stack everything */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0f1729,#e8ecf6);--muted:light-dark(#4a5570,#a9b3cc);--rule:light-dark(#d5dae6,#24335a);--panel:light-dark(#f3f5fa,#0c1838);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff5a93);--accbg:light-dark(#fdebf2,#3a1027);--l3:light-dark(#2550a0,#2f5fc0);--hm2:light-dark(#2550a0,#7aa2ec);--hm1:light-dark(#c6d8f3,#22406f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Red Hat Text",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin-bottom:16px}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin-bottom:14px;max-width:34ch}
+h3{font-size:17px;line-height:1.3;letter-spacing:0;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:74ch}
+ul,ol{padding-left:1.25em;margin:0 0 12px}
+li{max-width:74ch;margin-bottom:5px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code,.m{font-family:"Red Hat Mono",ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+.m{white-space:nowrap}
+.band{--sec:var(--bg);padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--panel);--sec:var(--panel)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:center}
+.top p{color:#d9e1f2;font-size:17px;margin:0 0 10px}
+.top .note{font-size:14px;color:#c3cde4}
+.top .kick{font-size:15px;font-weight:500;color:#c3cde4;margin-bottom:10px}
+.hero{margin:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:18px}
+.hv{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:4px}
+.hv span{font-size:14px;color:#c3cde4;width:5.5em}
+.hv b{font:500 clamp(22px,3vw,30px)/1.25 "Red Hat Mono",monospace;color:#fff}
+.hg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:14px;text-align:center}
+.hg div{background:rgba(255,255,255,.08);border-radius:6px;padding:8px 2px}
+.hg div.on{background:#2f5fc0}
+.hg b{display:block;font:500 clamp(24px,3.2vw,32px)/1 "Red Hat Mono",monospace;color:#fff}
+.hg code{display:block;margin-top:6px;font-size:clamp(13px,1.4vw,16px);color:#e6ecf8;letter-spacing:.04em}
+.hg small{display:block;font-size:13px;color:#a9b8dc;margin-top:2px}
+.top figcaption{font-size:14px;color:#c3cde4;margin-top:12px}
+.top figcaption b{color:#fff}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:8px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);scrollbar-width:thin}
+.toc a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;text-decoration:none;font-size:14px;font-weight:500}
+.toc a:hover{border-color:var(--ink)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+.lead{font-size:17px}
+.small{font-size:14px;color:var(--muted)}
+figure{margin:24px 0 8px}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:92ch}
+figcaption b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink);font-weight:700}
+td.rh{font-weight:700}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px 28px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 24px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-top:0}
+.card p:last-child,.card ul:last-child,.card ol:last-child{margin-bottom:0}
+.pill{display:inline-block;font:700 13px/1.5 "Red Hat Text",sans-serif;padding:0 9px;border-radius:11px;border:1px solid var(--hm2);color:var(--hm2);white-space:nowrap;vertical-align:2px;margin-left:6px;letter-spacing:0}
+.pill.fix{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.pill.ok{background:var(--hm2);color:var(--bg)}
+.fixbox{border:1px solid var(--acc);background:var(--accbg);border-radius:8px;padding:14px 18px;margin:20px 0}
+.fixbox h3{margin-top:0;color:var(--acc)}
+.fixbox p:last-child{margin-bottom:0}
+.note2{border-left:3px solid var(--hm2);padding:4px 0 4px 14px;margin:18px 0}
+.note2 p:last-child{margin-bottom:0}
+.rv dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:7px 14px;margin:0;font-size:14.5px}
+.rv dt{font-weight:700}
+.rv dd{margin:0}
+.rv dd ul{margin:4px 0 0}
+.lp{list-style:none;padding:0;margin:0}
+.lp li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px solid var(--rule);max-width:none;margin:0}
+.lp .st{font-family:"Red Hat Display","Red Hat Text",sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--hm2)}
+.lp .st small{display:block;font:500 13px/1.3 "Red Hat Text",sans-serif;color:var(--muted);margin-top:8px}
+.lp .now .st{color:var(--acc)}
+.lp h3{margin:0 0 4px}
+.lp p{margin:0;font-size:15px}
+/* figures */
+.vbar{display:flex;border-radius:8px;overflow:hidden;font-size:14px;line-height:1.35;margin-top:8px}
+.vbar div{padding:12px 12px}
+.vbar small{display:block;font-size:13px;opacity:.85}
+.v0{flex:30;background:var(--panel);border:1px solid var(--rule)}
+.vx{flex:40;background:repeating-linear-gradient(135deg,var(--accbg) 0 8px,var(--bg) 8px 16px);border-block:1px solid var(--acc);color:var(--ink)}
+.v1{flex:30;background:var(--l3);color:#fff}
+.vscale{display:flex;justify-content:space-between;font:500 13px "Red Hat Mono",monospace;color:var(--muted);margin-top:4px}
+.pv{display:grid;grid-template-columns:7.5em repeat(8,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden;font-size:14px;text-align:center}
+.pv div{padding:8px 2px;border-bottom:1px solid var(--rule)}
+.pv .h{text-align:left;padding-left:10px;font-weight:700;color:var(--muted);font-size:13px}
+.pv .b{font:700 22px/1.2 "Red Hat Mono",monospace}
+.pv .on{background:var(--l3);color:#fff}
+.pv .c{font-family:"Red Hat Mono",monospace}
+.pv .last{border-bottom:0}
+.hxg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.hxg div{border:1px solid var(--rule);border-radius:6px;padding:8px 4px;text-align:center;background:var(--bg)}
+.hxg b{display:block;font:700 24px/1.1 "Red Hat Mono",monospace;color:var(--hm2)}
+.hxg code{display:block;font-size:15px;margin-top:2px}
+.hxg small{display:block;font-size:13px;color:var(--muted)}
+/* explorer */
+.rx{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:18px}
+.rxin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 20px;align-items:end}
+.rx label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.rx input{font:500 18px/1.2 "Red Hat Mono",monospace;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);min-height:44px;width:100%}
+.rxbin{font:500 15px/1.4 "Red Hat Mono",monospace;padding-bottom:10px}
+.rxbin span{display:block;font:700 14px "Red Hat Text",sans-serif;margin-bottom:4px}
+.rxmsg{color:var(--acc);font-size:14px;min-height:1.4em;margin:6px 0 0}
+.rxp{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;background:var(--bg);color:var(--ink);font:500 14px "Red Hat Text",sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rxv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;font-size:14px;font-weight:700}
+.bits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+@media(min-width:1100px){.bits{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.nbb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.moder .nbb .bt:nth-child(3){margin-left:5px}
+.bt{min-height:54px;border:1px solid var(--rule);border-radius:4px;background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;align-content:center;gap:0;padding:2px 0;font:inherit;transition:background-color .12s}
+.bt small{font-size:13px;line-height:1.2;color:var(--muted)}
+.bt span{font:700 18px/1.2 "Red Hat Mono",monospace}
+.bt.on{background:var(--l3);color:#fff;border-color:var(--l3)}
+.bt.on small{color:#dfe7f7}
+.hx{text-align:center;font:700 20px/1.2 "Red Hat Mono",monospace;color:var(--hm2);margin-top:4px}
+.pn{display:none;grid-template-columns:1fr 1fr;font-size:13px;color:var(--muted);text-align:center;margin-top:2px}
+.moder .pn{display:grid}
+.rxsum{font-size:15px;margin:16px 0 0;max-width:none}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:4px 18px;margin-top:14px;font-size:14px}
+.fd{display:grid;grid-template-columns:3.8em 5.8em 2em minmax(0,1fr);gap:6px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.fd.nz{font-weight:700}
+.fd code{font-weight:700}
+@media(prefers-reduced-motion:reduce){.bt{transition:none}}
+.qs li{margin-bottom:16px}
+.qs details{font-size:15px;margin-top:6px}
+.qs summary{cursor:pointer;min-height:32px;color:var(--hm2);font-weight:700;font-size:14px}
+.gl{columns:3 250px;column-gap:32px;font-size:14px;margin-top:12px}
+.gl div{break-inside:avoid;margin-bottom:6px}
+.src li{font-size:14px;margin-bottom:8px;max-width:none}
+.end{background:var(--band);color:#fff;--sec:var(--band)}
+.end a{color:#fff}
+.end .small{color:#c3cde4}
+@media(max-width:820px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.stack td.n{white-space:normal}
+.hg{grid-template-columns:repeat(4,minmax(0,1fr))}.rv dl{grid-template-columns:minmax(0,1fr);gap:2px}.rv dd{margin-bottom:8px}.lp li{grid-template-columns:3.4em minmax(0,1fr);gap:12px}.lp .st{font-size:24px}.pv{grid-template-columns:4.6em repeat(8,minmax(0,1fr))}.pv .b{font-size:18px}.hxg{grid-template-columns:repeat(4,minmax(0,1fr))}.bits{grid-template-columns:repeat(2,minmax(0,1fr))}.fd{grid-template-columns:3.8em 5.8em 2em minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<div>
+<p class="kick">Stage 1, lesson 1 · Numbers and C for embedded systems</p>
+<h1>Bits, binary and hexadecimal: how hardware holds every number</h1>
+<p>Inside an embedded product, every register, memory address, sensor reading and protocol byte is a fixed-width row of bits. Engineers read those rows in hexadecimal because one hex digit is exactly four bits, so the boundaries between fields stay visible. Once you can move between binary, hex and decimal by sight, register dumps, memory maps and protocol captures become readable.</p>
+<p class="note">About 5 to 6 hours including the exercises. Written 12 December 2026. Microcontroller examples use the STM32F4 (an Arm Cortex-M4 microcontroller) and its reference manual, RM0090. The page opens with the review of your Chapter 0 answers.</p>
+</div>
+<figure class="hero">
+<div class="hv"><span>Hexadecimal</span><b>0xA800_0000</b></div>
+<div class="hv"><span>Decimal</span><b>2,818,572,288</b></div>
+<div class="hg">
+<div class="on"><b>A</b><code>1010</code><small>31–28</small></div>
+<div class="on"><b>8</b><code>1000</code><small>27–24</small></div>
+<div><b>0</b><code>0000</code><small>23–20</small></div>
+<div><b>0</b><code>0000</code><small>19–16</small></div>
+<div><b>0</b><code>0000</code><small>15–12</small></div>
+<div><b>0</b><code>0000</code><small>11–8</small></div>
+<div><b>0</b><code>0000</code><small>7–4</small></div>
+<div><b>0</b><code>0000</code><small>3–0</small></div>
+</div>
+<figcaption><b>Figure 1. One value, three notations.</b> This is the STM32F4 register GPIOA_MODER straight after reset. Each hex digit stands over exactly four bits, numbered 31 down to 0. The decimal form gives no hint of which bits are set.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+<a href="#review">Your answers</a><a href="#plan">Stage 1 plan</a><a href="#analogy">Analogy</a><a href="#card">At a glance</a><a href="#bits">Bits</a><a href="#binary">Binary</a><a href="#hex">Hexadecimal</a><a href="#inside">Inside the chip</a><a href="#example">Worked example</a><a href="#explorer">Register explorer</a><a href="#mistakes">Failure scenarios</a><a href="#practice">Practice</a><a href="#check">Self-check</a><a href="#next">Next and glossary</a><a href="#sources">Sources</a>
+</nav>
+
+<section class="band" id="review">
+<div class="wrap">
+<h2>Your Chapter 0 answers: one habit explains most of the mistakes</h2>
+<p class="lead">You said you were guessing. That was the right thing to do: a guess shows the mental model you already carry, and that model is what needs fixing. Of the eight parts, one is correct, one is right but incomplete, two are partly right and four are wrong. Almost every wrong part comes from the same habit: <b>you applied the Linux boot model to a microcontroller.</b></p>
+<div class="fixbox">
+<h3>The habit to unlearn</h3>
+<p>On a Linux SoC (system on chip), programs live in storage the processor cannot execute from, such as eMMC (embedded MultiMediaCard) flash. So a chain of loaders must copy them into RAM (random-access memory). A separate kernel image must be started, a device tree must describe the board, and a root file system must hold the programs. On a microcontroller, the flash memory is part of the processor's own address map. The CPU (central processing unit) runs your single program straight from it, and the RTOS (real-time operating system) kernel is compiled into that program.</p>
+<p><b>Remember:</b> a microcontroller runs one program that is already where it runs. A Linux SoC runs many programs that must be carried to where they run. Most boot machinery exists to do the carrying.</p>
+</div>
+<p class="small">Question 1 asked which parts an STM32F4 product running FreeRTOS contains. Each part is reviewed separately below, using the five points your brief asks for.</p>
+<div class="grid2 rv">
+
+<div class="card"><h3>Q1 · Boot ROM<span class="pill">Partly right</span></h3><dl>
+<dt>You said</dt><dd>It will have some storage for booting the device.</dd>
+<dt>Right</dt><dd>The STM32F4 does have a Boot ROM (read-only memory). ST calls it "system memory".</dd>
+<dt>Wrong, and why</dt><dd>It does not store your program, and it does not run in a normal start-up. It is 30 KiB of memory at address <span class="m">0x1FFF_0000</span> that ST programs at the factory with its own loader. That loader lets you reprogram the flash over UART (universal asynchronous receiver-transmitter), USB or CAN without a debugger. It runs only if the BOOT0 pin is high at reset. With BOOT0 low, the normal setting, the core starts directly from your program in flash.</dd>
+<dt>Correct concept</dt><dd>A Boot ROM is vendor code fixed inside the chip. On Cortex-A application processors it always runs first. On STM32 microcontrollers it is a service mode that the boot pins select.</dd>
+<dt>Remember</dt><dd>On an STM32, the Boot ROM is a rescue door, not the front door.</dd>
+</dl></div>
+
+<div class="card"><h3>Q1 · Boot loader<span class="pill fix">Wrong here</span></h3><dl>
+<dt>You said</dt><dd>Yes: the device must boot, so a boot loader loads the code and sets up the address and space for the kernel.</dd>
+<dt>Right</dt><dd>That is exactly what U-Boot does on a Linux board: it copies the kernel into RAM and passes it parameters.</dd>
+<dt>Wrong, and why</dt><dd>An STM32F4 needs no loader. Its flash sits in the address map at <span class="m">0x0800_0000</span>, so the CPU executes from it directly and nothing has to be copied. At reset the Cortex-M4 reads two words: the initial stack pointer at address <span class="m">0x0000_0000</span>, and the address of your <code>Reset_Handler</code> at <span class="m">0x0000_0004</span>. Then it jumps. Your startup code does the setting up: it copies initial values of variables into RAM, clears the rest and calls <code>main()</code>.</dd>
+<dt>Correct concept</dt><dd>On a microcontroller a boot loader is optional. Products add one, either their own or MCUboot, when they need firmware updates in the field. Its job is to check and choose a firmware image, not to start an operating system.</dd>
+<dt>Remember</dt><dd>A loader exists only where code is not already where it runs.</dd>
+</dl></div>
+
+<div class="card"><h3>Q1 · Kernel<span class="pill fix">Wrong</span></h3><dl>
+<dt>You said</dt><dd>Not there.</dd>
+<dt>Right</dt><dd>There is no Linux kernel, no separate kernel image, and no MMU (memory management unit) protecting a kernel from applications.</dd>
+<dt>Wrong, and why</dt><dd>FreeRTOS is a kernel. A kernel is the code that decides which task gets the CPU and manages what tasks share: scheduling, task switching, queues, semaphores and timers. FreeRTOS does all of that. It is a real-time kernel of a few C files, compiled and linked into the same binary as your application. It takes over when <code>main()</code> calls <code>vTaskStartScheduler()</code>.</dd>
+<dt>Correct concept</dt><dd>"Kernel" names a job, not a product. The Linux kernel is a separate image with protected memory. The FreeRTOS kernel is a library inside your program.</dd>
+<dt>Remember</dt><dd>Whoever does the scheduling is the kernel, even if it lives inside your own <code>.elf</code> file.</dd>
+</dl></div>
+
+<div class="card"><h3>Q1 · Device tree<span class="pill ok">Correct</span></h3><dl>
+<dt>You said</dt><dd>Not there.</dd>
+<dt>Right</dt><dd>Correct.</dd>
+<dt>Why</dt><dd>A device tree describes a board to a generic kernel that cannot know the hardware when it is compiled: one Linux kernel binary runs on many boards. STM32 firmware has the hardware description compiled in. Register addresses come from ST's CMSIS (Common Microcontroller Software Interface Standard) device header, and your code configures each pin directly.</dd>
+<dt>One nuance</dt><dd>The Zephyr RTOS does use devicetree files, but only at build time. They are turned into C headers, and no device tree exists on the running device.</dd>
+<dt>Remember</dt><dd>A device tree is a description handed to a kernel that was built without knowing your board.</dd>
+</dl></div>
+
+<div class="card"><h3>Q1 · Root file system<span class="pill fix">Wrong</span></h3><dl>
+<dt>You said</dt><dd>It must be there for storing and reading data and files.</dd>
+<dt>Right</dt><dd>Products often need to keep data: settings, logs, calibration values.</dd>
+<dt>Wrong, and why</dt><dd>Keeping data is not what a root file system is, and none is required. A root file system is the directory tree mounted at <code>/</code>, where Linux finds <code>init</code>, libraries and programs. FreeRTOS has no files and loads no programs; the whole application is already one image in flash. If data must be kept, a product uses a reserved flash sector, an EEPROM (electrically erasable programmable ROM), or a small file system library such as LittleFS or FatFs on external flash or an SD card. Even then it holds data, never programs.</dd>
+<dt>Correct concept</dt><dd>A root file system is where an operating system finds its programs. MCU firmware has no programs to find.</dd>
+<dt>Remember</dt><dd>Root file system means "where Linux finds programs". An MCU has one program, already in flash.</dd>
+</dl></div>
+
+<div class="card"><h3>Q2 · Processor after PCB layout?<span class="pill">Right, incomplete</span></h3><dl>
+<dt>You said</dt><dd>The processor must be finalised before PCB (printed circuit board) layout, based on its pins and other information.</dd>
+<dt>Right</dt><dd>Yes. The layout depends on the processor's package and pins.</dd>
+<dt>Missing</dt><dd>It must be chosen even earlier, before the schematic, and pins are only one reason. The processor decides:<ul>
+<li>the package: a fine-pitch BGA (ball grid array) often forces a 6- to 8-layer board, while a QFP (quad flat package) may fit on 4;</li>
+<li>the power rails and the order they must switch on;</li>
+<li>the memory interface: DDR routing needs matched lengths and controlled impedance;</li>
+<li>clocks, boot pins, heat, cost and availability;</li>
+<li>the software: bare metal, RTOS or Linux, and whether a BSP (board support package) exists.</li></ul>The processor itself is chosen from the architecture requirements.</dd>
+<dt>Remember</dt><dd>Requirements, then chip, then schematic, then layout: each step uses the decisions of the one before.</dd>
+</dl></div>
+
+<div class="card"><h3>Q3 · "Starting kernel ..." then silence<span class="pill fix">Wrong</span></h3><dl>
+<dt>You said</dt><dd>After the kernel there is nothing to execute, or there is no OS after the kernel.</dd>
+<dt>Right</dt><dd>You saw that progress stops at the hand-over to the kernel.</dd>
+<dt>Wrong, and why</dt><dd>"Starting kernel ..." is the last line U-Boot prints before it jumps into the kernel, and the kernel is the core of the OS. A kernel that ran but found nothing to start would say so: "Kernel panic ... No working init found" or "Unable to mount root fs". Silence means the kernel cannot print, or it crashed before its console was working.</dd>
+<dt>Correct concept</dt><dd>Three causes, each in a different layer:<ul>
+<li><b>L3 boot hand-over:</b> a wrong <code>console=</code> setting or baud rate in the boot arguments, or the kernel and device tree loaded at overlapping RAM addresses.</li>
+<li><b>L4 kernel and device tree:</b> the wrong device tree for the board, the serial driver not built into the kernel, or a kernel built for a different SoC.</li>
+<li><b>L2 hardware:</b> unstable DDR memory or a weak power rail. U-Boot uses little memory and one core; the kernel uses all of them.</li></ul>First check: add <code>earlycon</code> to the boot arguments and confirm <code>console=</code>. It is the cheapest test and covers the most common cause.</dd>
+<dt>Remember</dt><dd>"Starting kernel" is U-Boot's last words, not the kernel's. Silence means the kernel cannot talk, not that it has nothing to do.</dd>
+</dl></div>
+
+<div class="card"><h3>Q4 · Is a BSP a layer?<span class="pill">Partly right</span></h3><dl>
+<dt>You said</dt><dd>A boot-level layer containing the boot loader, the kernel and an OS boot image.</dd>
+<dt>Right</dt><dd>A Linux BSP does include boot loader and kernel parts.</dd>
+<dt>Wrong, and why</dt><dd>It is not a layer, and it is not only about boot. A BSP is a package of everything software needs to run on one particular board, taken from several layers.</dd>
+<dt>Correct concept</dt><dd><b>MCU BSP:</b> startup code, linker script, clock and pin set-up, and drivers for the parts on the board. ST's STM32Cube packages have a <code>Drivers/BSP</code> folder with drivers for each evaluation board's LEDs, sensors and memories.<br><b>Linux BSP:</b> the boot loader port (SPL, TF-A and U-Boot with the DDR settings), kernel configuration and patches, the board's device tree, drivers for board-specific chips, and the build recipes (for example a Yocto layer) that produce the images. Your application is not part of it.</dd>
+<dt>Remember</dt><dd>A BSP is a suitcase packed from several floors of the building, not a floor.</dd>
+</dl></div>
+
+</div>
+<p class="small" style="margin-top:18px">Lesson 1.1 starts here. The boot topics come back in depth at stage 7 of the learning path. One of them reappears below in numbers: why the CPU can run straight from flash at <span class="m">0x0800_0000</span>.</p>
+</div>
+</section>
+
+<section class="band alt" id="plan">
+<div class="wrap">
+<h2>Stage 1 in eight lessons: from bits to a linker map file</h2>
+<p class="lead">Stage 1 builds the vocabulary every later stage uses: how numbers sit in hardware, how C maps onto memory, and how source code becomes a binary. Plan on four to six weeks at 8 to 10 hours a week. The stage is finished when you can explain every section in the map file of a small program.</p>
+<ol class="lp">
+<li class="now"><div class="st">1.1<small>this lesson</small></div><div><h3>Bits, binary and hexadecimal</h3><p>Why hardware uses two states, powers of two, conversions by sight, and reading addresses and register values.</p></div></li>
+<li><div class="st">1.2<small>next</small></div><div><h3>Signed numbers, limits and byte order</h3><p>Two's complement, overflow and wrap-around, sign extension, fixed-width types such as <code>uint8_t</code>, and endianness.</p></div></li>
+<li><div class="st">1.3</div><div><h3>Bitwise operations and register fields</h3><p>AND, OR, XOR, NOT and shifts; masks; setting, clearing and testing bits; read-modify-write and why it can go wrong.</p></div></li>
+<li><div class="st">1.4</div><div><h3>Fractions without floating point</h3><p>Fixed-point numbers, Q formats, and scaling raw sensor counts into volts, amps and degrees.</p></div></li>
+<li><div class="st">1.5</div><div><h3>Memory and pointers in C</h3><p>Variables and addresses, pointers, arrays, and pointer arithmetic, all drawn as boxes in a memory map.</p></div></li>
+<li><div class="st">1.6</div><div><h3>Data layout in C</h3><p>Structs, padding and alignment, unions, <code>volatile</code>, and describing a peripheral's registers as a struct.</p></div></li>
+<li><div class="st">1.7</div><div><h3>From source code to a binary</h3><p>Preprocessor, compiler, assembler and linker; object files; the <code>.text</code>, <code>.rodata</code>, <code>.data</code> and <code>.bss</code> sections; linker scripts and the map file.</p></div></li>
+<li><div class="st">1.8<small>lab</small></div><div><h3>Stage lab</h3><p>A ring buffer and a register bit-field model in C, with unit tests, built with GCC (the GNU Compiler Collection) and Make, and kept in Git.</p></div></li>
+</ol>
+<div class="grid2" style="margin-top:22px">
+<div class="card"><h3>Tool track, alongside the lessons</h3><p>Each week, spend an hour on the working tools: the Linux shell, GCC on the command line, and Git. On your Windows PC, WSL 2 (Windows Subsystem for Linux) with Ubuntu is enough for all of Stage 1. Hardware is not needed until Stage 4.</p></div>
+<div class="card"><h3>How to study each lesson</h3><ol><li>Read one section, then redo its examples on paper.</li><li>Check yourself with Windows Calculator in Programmer mode, or the register explorer below. Do not start with them.</li><li>Finish the practice set before looking at the answers.</li><li>Answer the self-check questions in the chat. You get the same five-point review as above.</li></ol></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="analogy">
+<div class="wrap">
+<h2>Start with an analogy: a row of light switches</h2>
+<div class="grid2">
+<div class="card"><h3>The analogy</h3>
+<p>Picture eight light switches in a row. Each one is either off or on; there is no "half on". One switch alone can only answer yes or no. Eight switches together can make 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = 256 different patterns, enough to stand for any whole number from 0 to 255. That row of eight switches is a <b>byte</b>. A Cortex-M4 register is a row of 32 such switches.</p>
+<p>Now read 32 switches aloud to a colleague over the phone: "off, on, off, on, on, off, off, off ..." You would lose your place within seconds. So you read them in groups of four and give each possible group a one-character name. Four switches make 16 patterns, so you need 16 names: 0 to 9, then A to F. That is <b>hexadecimal</b>: eight characters for 32 switches, and nobody loses their place.</p></div>
+<div class="card"><h3>Where the analogy stops working</h3>
+<p>Real "switches" are voltages on wires and charges in memory cells. Nothing flips with a satisfying click: a circuit decides whether a voltage counts as 0 or 1 by comparing it with thresholds, and some voltages count as neither. The next section explains why that gap matters.</p>
+<p>The switches also mean nothing by themselves. The same 32 bits can be a number, an address, eight pin settings or four characters of text. <b>The meaning comes from whoever reads them</b>, and the reference manual tells you which meaning applies. Keep that in mind for the whole course.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="card">
+<div class="wrap">
+<h2>Binary and hex at a glance: the questions your brief asks of every topic</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th style="width:15em">Question</th><th>Answer for binary and hexadecimal</th></tr></thead>
+<tbody>
+<tr><td class="rh">What is it?</td><td>Binary is base-2 notation, the form in which hardware holds every value. Hexadecimal is base-16 notation, a shorthand in which each digit stands for exactly four bits.</td></tr>
+<tr><td class="rh">Why do we need it?</td><td>Hardware has two reliable states per wire, so everything is binary underneath. Binary is too long for people to read, and decimal hides where the bits are. Hex is short and keeps the bit boundaries visible.</td></tr>
+<tr><td class="rh">Where is it used?</td><td>Register values, memory addresses, memory dumps, protocol frames, error and fault codes, linker scripts, datasheets and debugger windows.</td></tr>
+<tr><td class="rh">How does it work inside?</td><td>Each bit is a voltage on a wire or the state of a flip-flop or memory cell. A group of n bits can form 2<sup>n</sup> patterns. Explained under <a href="#inside">Inside the chip</a>.</td></tr>
+<tr><td class="rh">Which layer?</td><td>Every layer, L1 to L7, uses it. It matters most at L2 to L4, where software reads and writes hardware directly.</td></tr>
+<tr><td class="rh">Associated technologies</td><td>Digital logic, registers, buses, memory-mapped I/O (input/output), serial protocols such as UART, I2C, SPI, CAN and Modbus.</td></tr>
+<tr><td class="rh">Tools engineers use</td><td>Debugger register and memory views (GDB, STM32CubeIDE, Lauterbach TRACE32), logic-analyser protocol decoders, hex-dump tools (<code>xxd</code>, <code>hexdump</code>), and calculators in programmer mode.</td></tr>
+<tr><td class="rh">Languages</td><td>C and C++ (<code>0x</code> literals, <code>printf("%08X")</code>), assembly, Python for test scripts, and Verilog or VHDL (<code>8'hB6</code>).</td></tr>
+<tr><td class="rh">Knowledge required</td><td>Place-value number systems, the key powers of two by heart, and four-bit patterns to hex digits by sight.</td></tr>
+<tr><td class="rh">What engineers do with it</td><td>Read register dumps when a peripheral misbehaves, decode protocol captures, work out addresses and sizes for linker scripts, and judge whether a logged value is plausible.</td></tr>
+<tr><td class="rh">Proof of proficiency</td><td>Given any 32-bit register value in hex, you can say which bits are set and what each field means, without a calculator, in under a minute.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="bits">
+<div class="wrap">
+<h2>A bit is a voltage that the circuit reads as 0 or 1, with a safety gap between the two</h2>
+<p class="lead">Why only two states? A digital input compares the voltage on its pin with two thresholds. Below the low threshold it reads 0; above the high threshold it reads 1. In between, the result is not guaranteed.</p>
+<figure>
+<div class="vbar" role="img" aria-label="Voltage scale from 0 to 3.3 volts: up to about 1.0 volt reads as 0, 1.0 to 2.3 volts is undefined, above about 2.3 volts reads as 1">
+<div class="v0"><b>Reads as 0</b><small>0 to about 1.0 V</small></div>
+<div class="vx"><b>Undefined: never design for it</b><small>about 1.0 to 2.3 V</small></div>
+<div class="v1"><b>Reads as 1</b><small>about 2.3 to 3.3 V</small></div>
+</div>
+<div class="vscale"><span>0 V</span><span>3.3 V</span></div>
+<figcaption><b>Figure 2. Logic levels for a 3.3 V digital input.</b> Typical CMOS thresholds are 0.3 × the supply voltage for a guaranteed 0 (V<sub>IL</sub>) and 0.7 × the supply for a guaranteed 1 (V<sub>IH</sub>). Every chip's datasheet gives its own exact values. Learn to look them up.</figcaption>
+</figure>
+<div class="grid2" style="margin-top:20px">
+<div class="card"><h3>Why the gap makes hardware reliable</h3><p>Wires pick up noise from motors, relays and switching power supplies. With only two states far apart, a few hundred millivolts of noise cannot turn a 0 into a 1. That margin is called the <b>noise margin</b>. With ten levels on one wire, each level would be a narrow 0.33 V band. A little noise would corrupt the value, and the circuits needed to tell the levels apart would be slower, larger and more power-hungry.</p></div>
+<div class="card"><h3>Theory versus industry practice</h3><p>Textbooks say "digital means two levels". Some real products use more. The NAND flash in SSDs and eMMC chips stores 2, 3 or 4 bits per cell (MLC, TLC and QLC flash) using 4, 8 or 16 voltage levels. The price is visible: those chips need strong error correction and wear out after fewer write cycles. Engineers accept extra levels only where density pays for the trouble.</p></div>
+</div>
+
+<h3>Groups of bits have names</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Name</th><th class="n">Bits</th><th class="n">Patterns</th><th>Where you meet it</th></tr></thead>
+<tbody>
+<tr><td class="rh">Bit</td><td class="n">1</td><td class="n">2</td><td>The state of one pin; one flag in a register</td></tr>
+<tr><td class="rh">Nibble</td><td class="n">4</td><td class="n">16</td><td>Exactly one hexadecimal digit</td></tr>
+<tr><td class="rh">Byte</td><td class="n">8</td><td class="n">256</td><td>One UART character; one I2C data byte; the smallest unit that has its own memory address</td></tr>
+<tr><td class="rh">Half-word (Arm)</td><td class="n">16</td><td class="n">65,536</td><td>One Modbus register; the count of a 16-bit timer</td></tr>
+<tr><td class="rh">Word (Arm)</td><td class="n">32</td><td class="n">4,294,967,296</td><td>One Cortex-M4 register; one address; one peripheral register</td></tr>
+<tr><td class="rh">Double word (Arm)</td><td class="n">64</td><td class="n">about 1.8 × 10<sup>19</sup></td><td>64-bit timestamps; the registers of a 64-bit Cortex-A processor</td></tr>
+</tbody></table></div>
+<div class="note2"><p><b>Industry trap:</b> "word" depends on who is talking. On Arm a word is 32 bits. In Intel x86 manuals, and in the Windows types <code>WORD</code> and <code>DWORD</code>, a word is 16 bits and a double word is 32. Modbus calls its 16-bit unit a "register". When a document says "word", check which architecture wrote it.</p></div>
+
+<h3>The powers of two worth knowing by heart</h3>
+<p>A row of n bits can form 2<sup>n</sup> different patterns. Read as an unsigned number, it ranges from 0 to 2<sup>n</sup> − 1: the "− 1" is there because zero uses up one of the patterns.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Power</th><th class="n">Value</th><th>Where you meet it</th></tr></thead>
+<tbody>
+<tr><td class="rh">2<sup>4</sup></td><td class="n">16</td><td>Patterns in a nibble: the 16 hex digits</td></tr>
+<tr><td class="rh">2<sup>8</sup></td><td class="n">256</td><td>Values in a byte: 0 to 255</td></tr>
+<tr><td class="rh">2<sup>10</sup></td><td class="n">1,024</td><td>One KiB (kibibyte) of memory</td></tr>
+<tr><td class="rh">2<sup>12</sup></td><td class="n">4,096</td><td>Levels of a 12-bit ADC (analog-to-digital converter), like the STM32F4's: readings 0 to 4,095</td></tr>
+<tr><td class="rh">2<sup>16</sup></td><td class="n">65,536</td><td>Counts of a 16-bit timer; Modbus register addresses 0 to 65,535</td></tr>
+<tr><td class="rh">2<sup>20</sup></td><td class="n">1,048,576</td><td>One MiB (mebibyte): the flash size of an STM32F407VG</td></tr>
+<tr><td class="rh">2<sup>24</sup></td><td class="n">16,777,216</td><td>The range of the Cortex-M SysTick timer, which is 24 bits wide</td></tr>
+<tr><td class="rh">2<sup>32</sup></td><td class="n">4,294,967,296</td><td>Addresses a 32-bit CPU can form: 4 GiB of address space</td></tr>
+</tbody></table></div>
+<div class="note2"><p><b>KiB or kB?</b> Memory sizes use binary multiples: the STM32F407's "1 Mbyte" of flash is 1,048,576 bytes, and the <code>K</code> in a GNU linker script means 1,024. Storage makers use decimal multiples: a "16 GB" eMMC holds about 16,000,000,000 bytes. The IEC (International Electrotechnical Commission) prefixes KiB, MiB and GiB remove the doubt, but most datasheets still write KB and MB for binary sizes. Check which one a document means before you calculate with it.</p></div>
+</div>
+</section>
+
+<section class="band alt" id="binary">
+<div class="wrap">
+<h2>Binary is place value with twos instead of tens</h2>
+<p class="lead">You already know place value from decimal. In 352, the 3 means three hundreds, the 5 means five tens and the 2 means two ones: each place is worth ten times the place to its right. Binary works the same way, except each place is worth <b>two</b> times the place to its right, and the only digits are 0 and 1.</p>
+<figure>
+<div class="pv" role="img" aria-label="The byte 1011 0110: bits 7, 5, 4, 2 and 1 are set, adding 128, 32, 16, 4 and 2, total 182">
+<div class="h">Bit number</div><div class="c">7</div><div class="c">6</div><div class="c">5</div><div class="c">4</div><div class="c">3</div><div class="c">2</div><div class="c">1</div><div class="c">0</div>
+<div class="h">Place value</div><div class="c">128</div><div class="c">64</div><div class="c">32</div><div class="c">16</div><div class="c">8</div><div class="c">4</div><div class="c">2</div><div class="c">1</div>
+<div class="h">Bit</div><div class="b on">1</div><div class="b">0</div><div class="b on">1</div><div class="b on">1</div><div class="b">0</div><div class="b on">1</div><div class="b on">1</div><div class="b">0</div>
+<div class="h last">Adds</div><div class="c last">128</div><div class="c last">·</div><div class="c last">32</div><div class="c last">16</div><div class="c last">·</div><div class="c last">4</div><div class="c last">2</div><div class="c last">·</div>
+</div>
+<figcaption><b>Figure 3. Reading the byte 1011 0110.</b> Add the place values wherever the bit is 1: 128 + 32 + 16 + 4 + 2 = <b>182</b>. Bit n always has the value 2<sup>n</sup>.</figcaption>
+</figure>
+<div class="grid3" style="margin-top:20px">
+<div class="card"><h3>Bit numbering</h3><p>The rightmost bit is <b>bit 0</b>, the LSB (least significant bit), worth 1. In a byte, bit 7 is the MSB (most significant bit), worth 128; in a 32-bit register, bit 31 is the MSB. Reference manuals draw registers with bit 31 on the left. Bits are counted from 0, not 1.</p></div>
+<div class="card"><h3>Binary to decimal</h3><p>Write the place values over the bits and add those under a 1, as in Figure 3. With practice you will see 1000 0000 as 128 and 1111 1111 as 255 without adding anything.</p></div>
+<div class="card"><h3>Decimal to binary</h3><p><b>Subtract powers:</b> take away the largest power of two that fits, mark that bit, and repeat with the rest. For 182: 182 − 128 = 54; 54 − 32 = 22; 22 − 16 = 6; 6 − 4 = 2; 2 − 2 = 0. Bits 7, 5, 4, 2 and 1 are set, giving 1011 0110.</p><p><b>Divide by two:</b> divide repeatedly and write down each remainder. For 182 the remainders are 0, 1, 1, 0, 1, 1, 0, 1. Reading them bottom-up gives the same result.</p></div>
+</div>
+<div class="note2"><p><b>Width is part of the value.</b> Hardware never drops leading zeros. In an 8-bit register, 5 is stored as <span class="m">0000 0101</span>, and each of those five zeros is a real bit that controls something. When you write a register value, always write every bit or every hex digit: <span class="m">0x05</span>, not <span class="m">0x5</span>, for a byte.</p></div>
+</div>
+</section>
+
+<section class="band" id="hex">
+<div class="wrap">
+<h2>Hexadecimal gives each group of four bits a single digit</h2>
+<p class="lead">Four bits make 16 patterns, so hex needs 16 digits: 0 to 9, then A (10) to F (15). Because 16 is exactly 2<sup>4</sup>, converting between binary and hex needs no arithmetic: you only group or ungroup bits. Decimal has no such property. 255 is <span class="m">0xFF</span> and 256 is <span class="m">0x100</span>: in hex the jump to a new bit is obvious, while in decimal it is invisible.</p>
+<figure>
+<div class="hxg">
+<div><b>0</b><code>0000</code><small>0</small></div><div><b>1</b><code>0001</code><small>1</small></div><div><b>2</b><code>0010</code><small>2</small></div><div><b>3</b><code>0011</code><small>3</small></div>
+<div><b>4</b><code>0100</code><small>4</small></div><div><b>5</b><code>0101</code><small>5</small></div><div><b>6</b><code>0110</code><small>6</small></div><div><b>7</b><code>0111</code><small>7</small></div>
+<div><b>8</b><code>1000</code><small>8</small></div><div><b>9</b><code>1001</code><small>9</small></div><div><b>A</b><code>1010</code><small>10</small></div><div><b>B</b><code>1011</code><small>11</small></div>
+<div><b>C</b><code>1100</code><small>12</small></div><div><b>D</b><code>1101</code><small>13</small></div><div><b>E</b><code>1110</code><small>14</small></div><div><b>F</b><code>1111</code><small>15</small></div>
+</div>
+<figcaption><b>Figure 4. The sixteen hex digits, their four bits and their decimal values.</b> Learn this table until you can read it in both directions without thinking. Useful anchors: 8 is the top bit alone, F is all four bits, A is 1010 and 5 is 0101 (alternating bits).</figcaption>
+</figure>
+<div class="grid3" style="margin-top:20px">
+<div class="card"><h3>Binary to hex</h3><p>Split the bits into groups of four <b>starting from the right</b>, pad the leftmost group with zeros, and replace each group with its digit.</p><p><span class="m">1 0010 1100</span> becomes <span class="m">0001 0010 1100</span>, which is <span class="m">0x12C</span>.</p></div>
+<div class="card"><h3>Hex to binary</h3><p>Replace each digit with its four bits. <span class="m">0xB6</span> becomes <span class="m">1011 0110</span>. This works for any length: an eight-digit address becomes 32 bits at once.</p></div>
+<div class="card"><h3>Hex to decimal</h3><p>The place values are 1, 16, 256, 4,096, 65,536 and so on. <span class="m">0x12C</span> = 1 × 256 + 2 × 16 + 12 × 1 = <b>300</b>. To go from decimal to hex, go through binary, or divide by 16 repeatedly and collect the remainders.</p></div>
+</div>
+<h3>How different tools write the same number</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Where</th><th>Notation</th><th>Example: 300</th></tr></thead>
+<tbody>
+<tr><td class="rh">C, C++, Python, most documents</td><td><code>0x</code> prefix</td><td><code>0x12C</code></td></tr>
+<tr><td class="rh">C23, C++14, Python</td><td>Binary literal with <code>0b</code>; GCC also accepts it in older C as an extension</td><td><code>0b100101100</code></td></tr>
+<tr><td class="rh">ST reference manuals</td><td>Groups of four hex digits separated by a space</td><td><code>0x0000 012C</code></td></tr>
+<tr><td class="rh">This course</td><td>Groups separated by an underscore, for readability only</td><td><code>0x0000_012C</code></td></tr>
+<tr><td class="rh">Some datasheets and assemblers</td><td><code>h</code> suffix</td><td><code>12Ch</code></td></tr>
+<tr><td class="rh">Verilog</td><td>Width, then <code>'h</code></td><td><code>9'h12C</code></td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:10px">In C source you cannot write the underscore or the space: write <code>0x4002001C</code>. C23 allows an apostrophe as a digit separator (<code>0x4002'001C</code>), but many embedded compilers and coding standards do not accept it yet.</p>
+<div class="fixbox"><h3>The octal trap in C</h3><p>In C, a number that starts with <code>0</code> is <b>octal</b> (base 8). <code>010</code> is 8, and <code>0100</code> is 64. An engineer who pads <code>100</code> to <code>0100</code> "for alignment" silently changes a timeout from 100 to 64 milliseconds. The compiler does not warn, and the code still builds. MISRA C, the coding standard used in automotive and industrial firmware, forbids octal constants for this reason.</p></div>
+</div>
+</section>
+
+<section class="band alt" id="inside">
+<div class="wrap">
+<h2>Inside the chip, registers, buses and addresses are all rows of bits</h2>
+<p class="lead">This is the internal working behind everything above, and the bridge between hardware and software that the rest of the course builds on.</p>
+<div class="grid3">
+<div class="card"><h3>A register is a row of flip-flops</h3><p>A flip-flop is a small circuit that stores one bit and holds it until the next clock edge changes it. Put 32 side by side, sharing one clock, and you have a 32-bit register. The CPU's working registers (R0 to R15 on a Cortex-M4) and every peripheral's control registers are built this way. Flip-flops are covered properly in Stage 2.</p></div>
+<div class="card"><h3>A bus moves all the bits at once</h3><p>A bus is a set of parallel wires plus rules about when the value on them is valid. A 32-bit data bus moves a whole word in one transfer, with one bit per wire. The value on the wires is literally the binary number: 1 is a high voltage, 0 is a low one.</p></div>
+<div class="card"><h3>An address is a number that picks a byte</h3><p>To read memory, the CPU puts a binary number on the address lines, and the memory returns the byte or word stored there. A 32-bit address can name 2<sup>32</sup> bytes: 4 GiB of address space. That is why addresses are written as eight hex digits.</p></div>
+</div>
+<div class="note2"><p><b>Memory-mapped I/O is the key idea.</b> In a microcontroller, flash, RAM and the control registers of every peripheral all sit in that one address space. Writing a number to the address of a GPIO (general-purpose input/output) port's output register changes the voltage on real pins. Reading the address of a UART's data register returns the byte that just arrived on a wire. Software touches hardware only by reading and writing numbers at addresses. All firmware and every driver rests on this.</p></div>
+
+<h3>The STM32F407's address map, in hex</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Address range</th><th>What is there</th><th class="n">Size</th><th>Why you care</th></tr></thead>
+<tbody>
+<tr><td class="m">0x0000_0000 …</td><td>Boot alias: a mirror of whichever memory the BOOT pins select</td><td class="n">depends on mode</td><td>At reset the core reads its first two words here</td></tr>
+<tr><td class="m">0x0800_0000 – 0x080F_FFFF</td><td>Flash memory: your program and constants</td><td class="n">1 MiB</td><td>The CPU runs code straight from here; erased flash reads as <span class="m">0xFF</span></td></tr>
+<tr><td class="m">0x1000_0000 – 0x1000_FFFF</td><td>CCM (core-coupled memory) RAM</td><td class="n">64 KiB</td><td>Fast RAM for the CPU only; DMA (direct memory access) cannot reach it</td></tr>
+<tr><td class="m">0x1FFF_0000 – 0x1FFF_77FF</td><td>System memory: ST's Boot ROM loader</td><td class="n">30 KiB</td><td>Runs only when BOOT0 is high (Q1 above)</td></tr>
+<tr><td class="m">0x2000_0000 – 0x2001_BFFF</td><td>SRAM1 (static RAM)</td><td class="n">112 KiB</td><td>Variables, stacks and heap</td></tr>
+<tr><td class="m">0x2001_C000 – 0x2001_FFFF</td><td>SRAM2</td><td class="n">16 KiB</td><td>Continues directly after SRAM1</td></tr>
+<tr><td class="m">0x4000_0000 – 0x4000_7FFF</td><td>APB1 peripherals: most timers, UARTs, I2C, SPI, CAN</td><td class="n">32 KiB</td><td>Slower peripheral bus</td></tr>
+<tr><td class="m">0x4001_0000 – 0x4001_57FF</td><td>APB2 peripherals: advanced timers, USART1 and 6, ADCs, SPI1</td><td class="n">22 KiB</td><td>Faster peripheral bus</td></tr>
+<tr><td class="m">0x4002_0000 – 0x4007_FFFF</td><td>AHB1: GPIO ports, RCC (reset and clock control), DMA, Ethernet</td><td class="n">384 KiB</td><td>The GPIO registers used in this lesson</td></tr>
+<tr><td class="m">0xE000_0000 – 0xE00F_FFFF</td><td>Cortex-M4 internal peripherals: NVIC (interrupt controller), SysTick, debug</td><td class="n">1 MiB</td><td>The same addresses on every Cortex-M4 from any vendor</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:10px">Most of the 4 GiB is empty. Reading an address where nothing exists makes the bus report an error, which the CPU turns into a fault. That is why a wild pointer often ends in a HardFault rather than silently reading garbage.</p>
+
+<h3>Hex shows the structure that decimal hides</h3>
+<div class="grid2">
+<div class="scroll"><table>
+<thead><tr><th>Port</th><th class="n">Base address</th><th class="n">The same in decimal</th></tr></thead>
+<tbody>
+<tr><td class="rh">GPIOA</td><td class="n m">0x4002_0000</td><td class="n">1,073,872,896</td></tr>
+<tr><td class="rh">GPIOB</td><td class="n m">0x4002_0400</td><td class="n">1,073,873,920</td></tr>
+<tr><td class="rh">GPIOC</td><td class="n m">0x4002_0800</td><td class="n">1,073,874,944</td></tr>
+<tr><td class="rh">GPIOD</td><td class="n m">0x4002_0C00</td><td class="n">1,073,875,968</td></tr>
+</tbody></table></div>
+<div><p>In hex the pattern is obvious: each port starts <span class="m">0x400</span> (1,024) bytes after the previous one. The bits from bit 10 upward choose the port, and the low ten bits choose a register inside it. Inside every port the registers sit at the same offsets:</p>
+<p><span class="m">+0x00</span> MODER (mode) · <span class="m">+0x04</span> OTYPER (output type) · <span class="m">+0x08</span> OSPEEDR (speed) · <span class="m">+0x0C</span> PUPDR (pull-up and pull-down) · <span class="m">+0x10</span> IDR (input data) · <span class="m">+0x14</span> ODR (output data)</p>
+<p>So GPIOC's output data register is at <span class="m">0x4002_0800 + 0x14 = 0x4002_0814</span>, worked out in your head. In decimal you would need a calculator and would still not see why.</p></div>
+</div>
+<div class="note2"><p><b>Back to Q1, in numbers.</b> At reset the Cortex-M4 reads the word at <span class="m">0x0000_0000</span> as its initial stack pointer and the word at <span class="m">0x0000_0004</span> as the address of <code>Reset_Handler</code>. With BOOT0 low, those addresses mirror the start of flash at <span class="m">0x0800_0000</span>. Your program's first two words are therefore what starts the chip. No loader is involved, because the flash is already in the address map.</p></div>
+</div>
+</section>
+
+<section class="band" id="example">
+<div class="wrap">
+<h2>Worked example: reading a register that you did not write</h2>
+<p class="lead">You connect a debugger to a brand-new STM32F4 board. Before running any code you read GPIOA_MODER, the mode register of GPIO port A at <span class="m">0x4002_0000</span>. It shows <span class="m">0xA800_0000</span>. Nobody wrote to it, so why is it not zero?</p>
+<div class="grid2">
+<div class="card"><h3>How an engineer works it out</h3><ol>
+<li><b>Find the register in the reference manual.</b> GPIOx_MODER gives each pin two bits: pin n uses bits 2n+1 and 2n. The encoding is <span class="m">00</span> input, <span class="m">01</span> general-purpose output, <span class="m">10</span> alternate function and <span class="m">11</span> analog.</li>
+<li><b>Convert hex to binary.</b> A is 1010, 8 is 1000, and six zeros follow: <span class="m">1010 1000 0000 … 0000</span>.</li>
+<li><b>Cut it into 2-bit fields from bit 31.</b> Bits 31–30 are <span class="m">10</span>, 29–28 are <span class="m">10</span>, 27–26 are <span class="m">10</span>, and every other field is <span class="m">00</span>.</li>
+<li><b>Map fields to pins.</b> Pins 15, 14 and 13 are in alternate-function mode; the other 13 pins are inputs.</li>
+<li><b>Ask why.</b> The datasheet's pin table shows PA13 = SWDIO, PA14 = SWCLK and PA15 = JTDI: the debug port, SWD (Serial Wire Debug) and JTAG (Joint Test Action Group). The chip turns the debug port on at reset so that a debugger can always connect.</li>
+<li><b>Confirm in the manual.</b> RM0090 gives the reset value of GPIOA_MODER as <span class="m">0xA800 0000</span>, and of GPIOB_MODER as <span class="m">0x0000 0280</span> (PB3 and PB4, more debug pins). It is designed, not a fault.</li>
+</ol></div>
+<div>
+<div class="fixbox" style="margin-top:0"><h3>Why it matters on real products: the debug-port lockout</h3><p>A classic early bug: firmware sets PA13 or PA14 as an ordinary output to drive an LED or a relay. The moment that code runs, the debugger loses contact. After every reset the firmware runs again and takes the pins again, so the board looks dead ("bricked").</p><p><b>Recovery:</b> set the debugger to <i>connect under reset</i>, so it holds the chip in reset, connects, and halts before your code touches the pins. Or power up with BOOT0 high: ST's Boot ROM loader runs instead of your program and leaves the debug pins alone, so you can erase the flash.</p><p><b>Prevention:</b> mark debug pins as reserved in the board's pin plan, and check a pin's reset state before you claim it.</p></div>
+<div class="note2"><p><b>Industry practice:</b> debuggers decode registers for you from the vendor's SVD (System View Description) file, so STM32CubeIDE or VS Code shows "MODER13 = 0x2" without hand conversion. Engineers still decode by hand when that view is missing or wrong, when reading a log or a customer's crash dump, and in interviews.</p></div>
+</div>
+</div>
+
+<h3>Values that tell a story</h3>
+<p>Experienced engineers recognise certain values at a glance, because the value itself suggests the cause.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th style="width:16em">Value</th><th>What it often means</th></tr></thead>
+<tbody>
+<tr><td class="m">0xFF, 0xFFFF_FFFF from flash</td><td>Erased flash: NOR flash erases to all 1s. Code reading this as data is reading a sector that was never written.</td></tr>
+<tr><td class="m">0xFF from an I2C read</td><td>No device drove the data line, so the pull-up resistors held it high. Check the device address, wiring and power. This is the intermittent-0xFF question from Chapter 0.</td></tr>
+<tr><td class="m">0x00, 0x0000_0000</td><td>An unpowered device, a line shorted to ground, or a variable that startup code cleared and nothing has written since.</td></tr>
+<tr><td class="m">0xA5A5_A5A5 in a stack</td><td>FreeRTOS fills each task's stack with <span class="m">0xA5</span> when it creates the task. The point where the pattern stops shows the deepest the stack has ever been used: its high-water mark.</td></tr>
+<tr><td class="m">0x0800_xxxx in a fault report</td><td>The address is in flash: code or constants.</td></tr>
+<tr><td class="m">0x2000_xxxx, 0x2001_xxxx</td><td>The address is in SRAM: variables, heap or stack.</td></tr>
+<tr><td class="m">0xE000_xxxx</td><td>The address is in the Cortex-M4 system area: the interrupt controller, SysTick or debug units.</td></tr>
+</tbody></table></div>
+
+<div class="grid2" style="margin-top:8px">
+<div><h3>A Modbus RTU request, byte by byte</h3>
+<p>A logic analyser on an RS-485 line captures these eight bytes: <span class="m">01 03 00 00 00 02 C4 0B</span>.</p>
+<div class="scroll"><table>
+<thead><tr><th>Bytes</th><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="m">01</td><td>Server address</td><td>Ask device number 1</td></tr>
+<tr><td class="m">03</td><td>Function code</td><td>3 = read holding registers</td></tr>
+<tr><td class="m">00 00</td><td>Start address</td><td>Begin at register 0</td></tr>
+<tr><td class="m">00 02</td><td>Quantity</td><td>Read two 16-bit registers</td></tr>
+<tr><td class="m">C4 0B</td><td>CRC (cyclic redundancy check)</td><td>Error check <span class="m">0x0BC4</span>, sent low byte first</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">The 16-bit fields travel high byte first, but the CRC travels low byte first. Byte order is part of lesson 1.2. Modbus now says "server" where older documents say "slave".</p></div>
+<div><h3>A raw ADC reading</h3>
+<p>A 12-bit ADC with a 3.3 V reference returns <span class="m">0x9C4</span>.</p>
+<p><span class="m">0x9C4</span> = 9 × 256 + 12 × 16 + 4 = <b>2,500</b>. The full scale is 4,095, so the input is about 2,500 ÷ 4,095 × 3.3 V ≈ <b>2.01 V</b>.</p>
+<p>Some code divides by 4,096 instead. The difference here is about 0.5 mV, smaller than the ADC's own error. Lesson 1.4 shows when such choices start to matter, and how to do this sum without floating point.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="explorer">
+<div class="wrap">
+<h2>Register explorer: type a value, or click any bit to flip it</h2>
+<p class="lead">Use it to check your answers after doing them by hand, and to see GPIO mode fields change as you flip bits. It remembers your last value in this browser.</p>
+<div class="rx" id="rx">
+<div class="rxin">
+<label for="rxh">Hexadecimal, up to 8 digits<input id="rxh" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+<label for="rxd">Decimal, 0 to 4,294,967,295<input id="rxd" autocomplete="off" inputmode="numeric"></label>
+<div class="rxbin"><span>Binary</span><output id="rxb" for="rxh rxd"></output></div>
+</div>
+<p class="rxmsg" id="rxmsg" role="status"></p>
+<div class="rxp">
+<button type="button" class="chip" data-v="A8000000" data-view="moder">GPIOA_MODER at reset</button>
+<button type="button" class="chip" data-v="00000280" data-view="moder">GPIOB_MODER at reset</button>
+<button type="button" class="chip" data-v="40020000" data-view="bits">GPIOA base address</button>
+<button type="button" class="chip" data-v="FFFFFFFF" data-view="bits">Erased flash word</button>
+<button type="button" class="chip" data-v="A5A5A5A5" data-view="bits">FreeRTOS stack fill</button>
+<button type="button" class="chip" data-v="00000000" data-view="bits">All zeros</button>
+</div>
+<div class="rxv"><span>Show as</span><button type="button" class="chip" id="vb" aria-pressed="false">Plain bits</button><button type="button" class="chip" id="vm" aria-pressed="true">GPIOx_MODER fields</button></div>
+<div class="bits" id="rxg"></div>
+<p class="rxsum" id="rxs"></p>
+<div class="fl" id="fl"></div>
+</div>
+<p class="small" style="margin-top:12px">Try this: in the fields view, start from GPIOA_MODER at reset and click bit 10. Pin 5 becomes an output, which is what firmware does before it can blink an LED on PA5. Lesson 1.3 turns that click into C code.</p>
+</div>
+</section>
+
+<section class="band" id="mistakes">
+<div class="wrap">
+<h2>Failure scenarios: how small number mistakes become field bugs</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th style="width:17%">Mistake</th><th>What goes wrong on a real product</th><th>How engineers catch it</th></tr></thead>
+<tbody>
+<tr><td class="rh">Reading hex as decimal</td><td><span class="m">0x10</span> taken as ten: a buffer of 10 bytes where 16 were needed, or an address or timeout that is off.</td><td>Always write the <code>0x</code> prefix; set debugger views to hex; check constants against the manual.</td></tr>
+<tr><td class="rh">Counting bits from 1</td><td>A field written one position too far: the wrong pin's mode changes, and a neighbouring pin stops working.</td><td>Check bit numbers in the register diagram; test the pin you did not mean to touch, too.</td></tr>
+<tr><td class="rh">Accidental octal</td><td><code>0100</code> means 64: a wrong constant that compiles and runs.</td><td>MISRA C checkers and static analysers flag octal constants.</td></tr>
+<tr><td class="rh">Mixing up KiB and kB</td><td>Linker memory regions of the wrong size: link errors, or two regions that overlap without any warning.</td><td>Use <code>K</code> (1,024) consistently in linker scripts; read the addresses in the map file (lesson 1.7).</td></tr>
+<tr><td class="rh">Ignoring the width</td><td><span class="m">0x5</span> written where a shifted 2-bit field was needed: the bits land in the wrong field.</td><td>Write full-width values; build them from named masks and shifts (lesson 1.3).</td></tr>
+<tr><td class="rh">Trusting the decoded view blindly</td><td>An outdated SVD file shows wrong field names or values, and the engineer debugs the wrong thing.</td><td>When something does not add up, compare the raw hex with the reference manual.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="practice">
+<div class="wrap">
+<h2>Practice: do these on paper first, then open the answers</h2>
+<ol class="qs">
+<li>Convert <span class="m">1100 1010</span> to decimal and to hex.<details><summary>Answer</summary>128 + 64 + 8 + 2 = 202. 1100 is C and 1010 is A, so <span class="m">0xCA</span>.</details></li>
+<li>Convert 300 to binary and to hex.<details><summary>Answer</summary>300 − 256 = 44; 44 − 32 = 12; 12 − 8 = 4; 4 − 4 = 0. Bits 8, 5, 3 and 2 are set: <span class="m">1 0010 1100</span> = <span class="m">0x12C</span>.</details></li>
+<li>What is <span class="m">0x3FF</span> in decimal, and how many bits does it need?<details><summary>Answer</summary>3 × 256 + 15 × 16 + 15 = 1,023. In binary it is ten 1s (<span class="m">11 1111 1111</span>), so 10 bits. 1,023 = 2<sup>10</sup> − 1 is the largest 10-bit value.</details></li>
+<li>A 16-bit timer counts up from 0. What is the last value before it wraps back to 0, in decimal and in hex?<details><summary>Answer</summary>65,535 = <span class="m">0xFFFF</span>, which is 2<sup>16</sup> − 1.</details></li>
+<li>A 12-bit ADC with a 3.3 V reference reads <span class="m">0x800</span>. About what voltage is that?<details><summary>Answer</summary><span class="m">0x800</span> = 2,048: only the top bit of the twelve is set, which is always half scale. About 1.65 V.</details></li>
+<li>SRAM1 runs from <span class="m">0x2000_0000</span> to <span class="m">0x2001_BFFF</span>. How many bytes is that, and how many KiB?<details><summary>Answer</summary>End − start + 1 = <span class="m">0x1_C000</span> = 114,688 bytes = 112 KiB. Forgetting the "+ 1" is a classic off-by-one error.</details></li>
+<li>What is the base address of GPIOE?<details><summary>Answer</summary>A = 0, B = 1, C = 2, D = 3, E = 4, so <span class="m">0x4002_0000 + 4 × 0x400 = 0x4002_1000</span>.</details></li>
+<li>What is the address of GPIOD's output data register?<details><summary>Answer</summary><span class="m">0x4002_0C00 + 0x14 = 0x4002_0C14</span>.</details></li>
+<li>GPIOC_MODER reads <span class="m">0x0000_5400</span>. Which pins are not inputs, and what mode are they in?<details><summary>Answer</summary><span class="m">0x5400</span> = <span class="m">0101 0100 0000 0000</span>. Bits 15–14, 13–12 and 11–10 are each <span class="m">01</span>, so pins 7, 6 and 5 are general-purpose outputs. Bits 9–8 are <span class="m">00</span>, so pin 4 is an input, like all the others.</details></li>
+<li>A crash report gives the faulting address as <span class="m">0x2002_0010</span>. What is suspicious about it?<details><summary>Answer</summary>SRAM1 and SRAM2 together end at <span class="m">0x2001_FFFF</span>, so this address is 16 bytes past the end of RAM, where nothing exists. Suspect a stack or buffer that ran past its end, or a corrupted pointer. The address alone tells you where to start looking.</details></li>
+<li>A colleague writes <code>#define TIMEOUT_MS 0100</code>. What value does the compiler use?<details><summary>Answer</summary>64, because a leading 0 makes it octal.</details></li>
+<li>Use the primary sources: find the reset value of GPIOA_MODER in RM0090, and the function of pin PA13 in the STM32F407 datasheet's pin table.<details><summary>Answer</summary>RM0090 gives <span class="m">0xA800 0000</span> for port A. The datasheet names the pin "PA13 (JTMS-SWDIO)": the SWD data line, shared with the JTAG mode-select signal. Finding a value in the manual yourself is a habit worth more than any single fact here.</details></li>
+</ol>
+</div>
+</section>
+
+<section class="band" id="check">
+<div class="wrap">
+<h2>Check your understanding: answer these in the chat</h2>
+<p class="lead">Short answers in your own words. Each one gets the same five-point review as your Chapter 0 answers. Guessing is fine; say when you guess.</p>
+<ol class="qs">
+<li>Why does hardware use two voltage levels rather than ten? Use the term "noise margin" in your answer.</li>
+<li>Why is one hex digit exactly four bits, and why does that make hex better than decimal for register values?</li>
+<li>On your board, GPIOA_MODER reads <span class="m">0xA800_0400</span>. What changed since reset, and what did the firmware probably do? On many Nucleo boards, pin PA5 drives the green user LED.</li>
+<li>Your program stops, and the debugger shows the program counter at <span class="m">0x1FFF_0A20</span>. Which memory is the CPU running from, and what would you check first?</li>
+<li>Why is the highest reading of a 12-bit ADC 4,095 and not 4,096?</li>
+</ol>
+</div>
+</section>
+
+<section class="band alt" id="next">
+<div class="wrap">
+<h2>Next: lesson 1.2, signed numbers, limits and byte order</h2>
+<p class="lead">Every pattern in this lesson meant a positive number. Lesson 1.2 answers the questions this one left open:</p>
+<ul>
+<li>how −1 becomes <span class="m">0xFFFF_FFFF</span>;</li>
+<li>why a <code>uint8_t</code> counter goes from 255 to 0;</li>
+<li>how to decode a negative temperature from a sensor;</li>
+<li>why Modbus sends its data fields high byte first, the opposite of how an Arm CPU stores a word in memory.</li>
+</ul>
+<h3>Glossary of abbreviations on this page</h3>
+<div class="gl">
+<div><b>ADC</b>: analog-to-digital converter</div>
+<div><b>AHB, APB</b>: Arm's on-chip buses: the fast system bus and the slower peripheral bus</div>
+<div><b>BGA, QFP</b>: ball grid array, quad flat package (chip packages)</div>
+<div><b>BSP</b>: board support package</div>
+<div><b>CAN</b>: Controller Area Network</div>
+<div><b>CCM</b>: core-coupled memory</div>
+<div><b>CMSIS</b>: Common Microcontroller Software Interface Standard (Arm)</div>
+<div><b>CPU</b>: central processing unit</div>
+<div><b>CRC</b>: cyclic redundancy check</div>
+<div><b>DDR</b>: double data rate memory</div>
+<div><b>DMA</b>: direct memory access</div>
+<div><b>EEPROM</b>: electrically erasable programmable read-only memory</div>
+<div><b>eMMC</b>: embedded MultiMediaCard, managed flash storage</div>
+<div><b>GPIO</b>: general-purpose input/output</div>
+<div><b>HardFault</b>: the Cortex-M exception raised for serious errors such as bad memory accesses</div>
+<div><b>I2C</b>: Inter-Integrated Circuit bus</div>
+<div><b>IEC</b>: International Electrotechnical Commission</div>
+<div><b>JTAG</b>: Joint Test Action Group debug and test port</div>
+<div><b>KiB, MiB, GiB</b>: 1,024; 1,048,576; and 1,073,741,824 bytes</div>
+<div><b>LSB, MSB</b>: least and most significant bit</div>
+<div><b>MCU</b>: microcontroller unit</div>
+<div><b>MISRA C</b>: coding rules for safety-related C, from the Motor Industry Software Reliability Association</div>
+<div><b>MMU</b>: memory management unit</div>
+<div><b>MODER</b>: an STM32 GPIO port's mode register</div>
+<div><b>NOR, NAND flash</b>: flash that can execute code in place, and denser flash for bulk storage</div>
+<div><b>NVIC</b>: Nested Vectored Interrupt Controller</div>
+<div><b>PCB</b>: printed circuit board</div>
+<div><b>RAM, ROM</b>: random-access memory, read-only memory</div>
+<div><b>RCC</b>: reset and clock control (STM32)</div>
+<div><b>RTOS</b>: real-time operating system</div>
+<div><b>SoC</b>: system on chip</div>
+<div><b>SPI</b>: Serial Peripheral Interface</div>
+<div><b>SPL</b>: secondary program loader, U-Boot's first stage</div>
+<div><b>SRAM</b>: static random-access memory</div>
+<div><b>SVD</b>: System View Description, a register description file used by debuggers</div>
+<div><b>SWD</b>: Serial Wire Debug, Arm's two-wire debug port</div>
+<div><b>TF-A</b>: Trusted Firmware-A</div>
+<div><b>UART, USART</b>: universal asynchronous (or synchronous/asynchronous) receiver-transmitter</div>
+</div>
+</div>
+</section>
+
+<section class="band end" id="sources">
+<div class="wrap">
+<h2>Where to check every number on this page</h2>
+<p class="small">Build the habit now: when a number matters to your work, find it in the primary source yourself. Links checked on 12 December 2026.</p>
+<ol class="src">
+<li>STMicroelectronics, RM0090 reference manual (STM32F405/415, F407/417, F427/437, F429/439): memory map, boot configuration, GPIO registers and reset values. <a href="https://www.st.com/resource/en/reference_manual/rm0090-stm32f405415-stm32f407417-stm32f427437-and-stm32f429439-advanced-armbased-32bit-mcus-stmicroelectronics.pdf">st.com</a></li>
+<li>STMicroelectronics, STM32F407VG datasheet: pin definitions and alternate functions, including PA13 (JTMS-SWDIO). <a href="https://www.st.com/resource/en/datasheet/stm32f407vg.pdf">st.com</a></li>
+<li>STMicroelectronics, PM0214 Cortex-M4 programming manual: reset behaviour, vector table and core registers. <a href="https://www.st.com/resource/en/programming_manual/pm0214-stm32-cortexm4-mcus-and-mpus-programming-manual-stmicroelectronics.pdf">st.com</a></li>
+<li>STMicroelectronics, AN2606: STM32 system memory boot mode, the Boot ROM loader and its interfaces. <a href="https://www.st.com/resource/en/application_note/an2606-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf">st.com</a></li>
+<li>FreeRTOS kernel source, <code>tasks.c</code>: <code>tskSTACK_FILL_BYTE</code> is <code>0xa5</code>. <a href="https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/tasks.c">github.com</a></li>
+<li>Modbus Organization, specifications: the application protocol and Modbus over serial line, including frame layout and CRC byte order. <a href="https://www.modbus.org/modbus-specifications">modbus.org</a></li>
+<li>Linux kernel documentation, kernel parameters: <code>console=</code> and <code>earlycon</code>. <a href="https://docs.kernel.org/admin-guide/kernel-parameters.html">docs.kernel.org</a></li>
+</ol>
+</div>
+</section>
+
+<script>
+{
+const rx=document.getElementById('rx'),H=document.getElementById('rxh'),D=document.getElementById('rxd'),B=document.getElementById('rxb'),G=document.getElementById('rxg'),S=document.getElementById('rxs'),F=document.getElementById('fl'),M=document.getElementById('rxmsg'),VB=document.getElementById('vb'),VM=document.getElementById('vm');
+const MODES=['Input','Output','Alternate function','Analog'];
+const KEY='ese-l11-explorer';
+let v=0xA8000000,view='moder';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Number.isInteger(s.v)&&s.v>=0&&s.v<=0xFFFFFFFF){v=s.v;view=s.view==='bits'?'bits':'moder'}}catch(e){}
+let h='';
+for(let n=7;n>=0;n--){h+='<div class="nb"><div class="nbb">';for(let i=3;i>=0;i--){const b=n*4+i;h+='<button type="button" class="bt" data-b="'+b+'" aria-label="Bit '+b+'"><small>'+b+'</small><span>0</span></button>'}h+='</div><div class="hx" id="hx'+n+'">0</div><div class="pn"><span>pin '+(2*n+1)+'</span><span>pin '+(2*n)+'</span></div></div>'}
+G.innerHTML=h;
+const cells=[...G.querySelectorAll('.bt')];
+const fmt=x=>x.toLocaleString('en-US');
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:v,view:view}))}catch(e){}}
+function render(src){
+const hex=v.toString(16).toUpperCase().padStart(8,'0');
+if(src!=='h')H.value=hex.slice(0,4)+'_'+hex.slice(4);
+if(src!=='d')D.value=String(v);
+B.textContent=v.toString(2).padStart(32,'0').match(/.{4}/g).join(' ');
+for(const c of cells){const on=(v>>>(+c.dataset.b))&1;c.classList.toggle('on',on===1);c.setAttribute('aria-pressed',on?'true':'false');c.lastChild.textContent=on}
+for(let n=0;n<8;n++)document.getElementById('hx'+n).textContent=hex[7-n];
+const set=[];for(let b=31;b>=0;b--)if((v>>>b)&1)set.push(b);
+S.innerHTML=set.length===0?'All 32 bits are 0, so the value is 0.':set.length<=6?'Value = '+set.map(b=>'2<sup>'+b+'</sup>').join(' + ')+' = '+fmt(v):set.length+' of the 32 bits are 1. Value = '+fmt(v)+'.';
+rx.classList.toggle('moder',view==='moder');
+VB.setAttribute('aria-pressed',String(view==='bits'));VM.setAttribute('aria-pressed',String(view==='moder'));
+if(view==='moder'){let f='';for(let p=15;p>=0;p--){const m=(v>>>(2*p))&3;f+='<div class="fd'+(m?' nz':'')+'"><span>Pin '+p+'</span><span>bits '+(2*p+1)+'–'+(2*p)+'</span><code>'+m.toString(2).padStart(2,'0')+'</code><span>'+MODES[m]+'</span></div>'}F.innerHTML=f}else F.innerHTML='';
+save();
+}
+H.addEventListener('input',()=>{const s=H.value.trim().replace(/^0x/i,'').replace(/[_\s]/g,'');if(s===''){M.textContent='Type a hex value, for example A8000000.';return}if(/^[0-9a-f]{1,8}$/i.test(s)){v=parseInt(s,16);M.textContent='';render('h')}else M.textContent='Use up to 8 hex digits, 0 to 9 and A to F. A 0x prefix and underscores are fine.'});
+D.addEventListener('input',()=>{const s=D.value.replace(/[,\s_]/g,'');if(s===''){M.textContent='Type a whole number from 0 to 4,294,967,295.';return}if(/^\d{1,10}$/.test(s)&&+s<=4294967295){v=+s;M.textContent='';render('d')}else M.textContent='Use a whole number from 0 to 4,294,967,295.'});
+H.addEventListener('change',()=>{M.textContent='';render()});
+D.addEventListener('change',()=>{M.textContent='';render()});
+G.addEventListener('click',e=>{const c=e.target.closest('.bt');if(!c)return;v=(v^(2**(+c.dataset.b)))>>>0;M.textContent='';render()});
+for(const p of document.querySelectorAll('[data-v]'))p.addEventListener('click',()=>{v=parseInt(p.dataset.v,16);view=p.dataset.view;M.textContent='';render()});
+VB.addEventListener('click',()=>{view='bits';render()});
+VM.addEventListener('click',()=>{view='moder';render()});
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedded engineering map</title>
+<meta name="claude:search" content="A reference map of embedded systems engineering, from silicon and circuit boards up to Linux applications. It explains the layers of an embedded product, the chip types, who builds each layer, the tools in use and the career paths, with block diagrams, a lifecycle chart, a responsibility matrix and a learning sequence. Laid out like a chip reference manual with a navy title band, ruled tables and numbered figures. Also a study guide, career guide and course outline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study reference for one learner, dense and calm, every claim checkable
+   IDEA a chip vendor's reference manual written for the whole profession: block diagram first, ruled tables, numbered figures
+   PICTURE the product stack as a block diagram: seven layers, MCU and Linux tracks side by side, six disciplines crossing every layer
+   COLOUR oxford blue #0b1f4b band, white panels, a blue ramp for the seven layers, magenta #e0115f only for corrections; night #070f26
+   TYPE Red Hat Display 700 for headings, Red Hat Text for reading, Red Hat Mono for code and file names
+   LAYOUT title band with the conclusion, layer map full width below; one row of section links; sections in a 1240px column; phone stacks title, map, sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0f1729,#e8ecf6);--muted:light-dark(#4a5570,#a9b3cc);--rule:light-dark(#d5dae6,#24335a);--panel:light-dark(#f3f5fa,#0c1838);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff5a93);--accbg:light-dark(#fdebf2,#3a1027);--l1:light-dark(#0b1f4b,#102a63);--l2:light-dark(#173477,#16316f);--l3:light-dark(#2550a0,#1c397c);--l4:light-dark(#3a6cc0,#224189);--l5:light-dark(#9dbbe8,#284a96);--l6:light-dark(#c6d8f3,#2e53a4);--l7:light-dark(#e7effc,#355fb3);--lt:light-dark(#0b1f4b,#ffffff);--hm2:light-dark(#2550a0,#7aa2ec);--hm1:light-dark(#c6d8f3,#22406f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Red Hat Text",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin-bottom:14px;max-width:34ch}
+h3{font-size:17px;line-height:1.3;letter-spacing:0;margin:32px 0 8px}
+p{margin:0 0 12px;max-width:74ch}
+ul,ol{padding-left:1.25em;margin:0 0 12px}
+li{max-width:74ch;margin-bottom:5px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:"Red Hat Mono",ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+.band{--sec:var(--bg);padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--panel);--sec:var(--panel)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 56px;align-items:end}
+.top p{color:#d9e1f2;font-size:17px;margin:0 0 10px}
+.top .note{font-size:14px;color:#c3cde4}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:8px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);scrollbar-width:thin}
+.toc a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;text-decoration:none;font-size:14px;font-weight:500}
+.toc a:hover{border-color:var(--ink)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+.lead{font-size:17px}
+.small{font-size:14px;color:var(--muted)}
+figure{margin:24px 0 8px}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:92ch}
+figcaption b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:2px solid var(--ink);font-weight:700}
+td.rh{font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 32px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 24px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-top:0}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:11px;border:1px solid var(--hm2);white-space:nowrap}
+.fix{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.fixbox{border:1px solid var(--acc);background:var(--accbg);border-radius:8px;padding:14px 18px;margin:20px 0}
+.fixbox h3{margin-top:0;color:var(--acc)}
+.cite{font-size:13px;text-decoration:none;font-weight:700;color:var(--hm2);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* layer map */
+.lmw{display:grid;grid-template-columns:minmax(0,1fr) 172px;gap:12px}
+.lmh,.lr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr)}
+.lmh div,.xh{font-size:13px;font-weight:700;color:var(--muted);padding:0 12px 8px;line-height:1.3}
+.lr{border-radius:6px;margin-bottom:4px}
+.lr>div{padding:10px 12px;font-size:14px;line-height:1.4}
+.lr>div+div{border-left:1px solid color-mix(in srgb,currentColor 28%,transparent)}
+.lr h3{margin:0 0 2px;font-size:16px;letter-spacing:0}
+.lr .k{display:none;font-weight:700}
+.r1{background:var(--l1);color:#fff}.r2{background:var(--l2);color:#fff}.r3{background:var(--l3);color:#fff}.r4{background:var(--l4);color:#fff}.r5{background:var(--l5);color:var(--lt)}.r6{background:var(--l6);color:var(--lt)}.r7{background:var(--l7);color:var(--lt)}
+.who span{display:inline-block;margin:0 4px 4px 0;padding:0 8px;border-radius:10px;border:1px solid currentColor;font-size:13px}
+.xcol{display:flex;flex-direction:column}
+.xc{flex:1;display:flex;gap:4px;margin-bottom:4px}
+.xc div{flex:1;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+@media(max-width:980px){.lmw{grid-template-columns:minmax(0,1fr)}.xc{flex-wrap:wrap}.xc div{writing-mode:horizontal-tb;transform:none;padding:8px 12px;flex:1 1 150px}}
+@media(max-width:640px){.lmh{display:none}.lr{grid-template-columns:minmax(0,1fr)}.lr>div+div{border-left:0;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}.lr .k{display:inline}}
+/* diagrams */
+.dg{display:block;width:100%;height:auto;min-width:860px;color:var(--ink)}
+.dg text{font-family:"Red Hat Text",system-ui,sans-serif;font-size:14px;fill:currentColor}
+.dg .t13{font-size:13px}
+.dg .sm{font-size:12.5px;fill:var(--muted)}
+.dg .b{font-weight:700}
+.dg .bx{fill:var(--bg);stroke:currentColor;stroke-width:1.2}
+.dg .soc{fill:var(--panel);stroke:var(--hm2);stroke-width:2}
+.dg .ib{fill:var(--bg);stroke:var(--hm2);stroke-width:1}
+.dg .ic{fill:var(--l3)}
+.dg .ict{fill:#fff;font-weight:700}
+.dg .ln{stroke:currentColor;stroke-width:1.3;fill:none}
+.dg .dl{stroke-dasharray:5 4}
+.dg .lab{paint-order:stroke;stroke:var(--sec);stroke-width:4px;stroke-linejoin:round;font-size:12.5px}
+.dg .colb{fill:var(--panel);stroke:var(--rule)}
+/* lifecycle */
+.lc{display:grid;grid-template-columns:140px repeat(7,minmax(118px,1fr));gap:6px;min-width:1010px;font-size:13px;line-height:1.35}
+.lc .ph{font-weight:700;padding:6px 8px;border-bottom:2px solid var(--ink)}
+.lc .tr{font-weight:700;padding:8px 8px 8px 0;align-self:center;font-size:14px}
+.lc .bar{border-radius:6px;padding:8px 10px}
+.t1{background:var(--l1);color:#fff}.t2{background:var(--l2);color:#fff}.t3{background:var(--l3);color:#fff}.t4{background:var(--l4);color:#fff}.t5{background:var(--l5);color:var(--lt)}.t6{background:var(--l6);color:var(--lt)}
+/* matrix, heatmap */
+.matrix{min-width:2400px}
+.matrix td,.matrix th{min-width:150px}
+.matrix td:first-child,.matrix th:first-child{position:sticky;left:0;background:var(--sec);z-index:1;min-width:130px;box-shadow:1px 0 0 var(--rule)}
+.hm{border-collapse:separate;border-spacing:3px;font-size:14px}
+.hm th,.hm td{border:0;padding:7px 8px;text-align:center}
+.hm th:first-child,.hm td:first-child{text-align:left}
+.hm td.c2{background:var(--hm2)}.hm td.c1{background:var(--hm1)}.hm td.c0{box-shadow:inset 0 0 0 1px var(--rule)}
+.key{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px}
+/* timelines, lists */
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--rule);max-width:none;margin:0}
+.tl .when{font-weight:700;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:0 7px;border-radius:9px;background:var(--hm1);color:var(--ink);margin-left:6px;white-space:nowrap}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:16px 0}
+.flow div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--bg);font-size:14px}
+.flow b{display:block}
+.spec{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 4px;font-size:13px;font-weight:700;text-align:center}
+.spec div{padding:10px 6px;border-radius:6px}
+details.cr{border:1px solid var(--rule);border-radius:8px;background:var(--bg);margin-bottom:10px}
+details.cr summary{cursor:pointer;min-height:44px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;list-style:none}
+details.cr summary::-webkit-details-marker{display:none}
+details.cr summary::before{content:"+";font-weight:700;width:1em;flex:none}
+details.cr[open] summary::before{content:"\2212"}
+details.cr summary b{font-family:"Red Hat Display","Red Hat Text",sans-serif;font-size:17px}
+details.cr summary span{font-size:14px;color:var(--muted)}
+details.cr dl{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:7px 18px;padding:4px 16px 16px;margin:0;font-size:14px}
+details.cr dt{font-weight:700}
+details.cr dd{margin:0}
+.lp{list-style:none;padding:0;margin:0}
+.lp li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--rule);max-width:none;margin:0}
+.lp .st{font-family:"Red Hat Display","Red Hat Text",sans-serif;font-weight:700;font-size:34px;line-height:1;color:var(--hm2)}
+.lp .st small{display:block;font:500 13px/1.3 "Red Hat Text",sans-serif;color:var(--muted);margin-top:8px}
+.lp h3{margin:0 0 6px}
+.lp p{margin:0 0 6px;font-size:15px}
+.gl{columns:3 250px;column-gap:32px;font-size:14px;margin-top:12px}
+.gl div{break-inside:avoid;margin-bottom:6px}
+.qs li{margin-bottom:14px}
+.qs details{font-size:14px;color:var(--muted);margin-top:4px}
+.qs summary{cursor:pointer;min-height:32px}
+.src li{font-size:14px;margin-bottom:8px;max-width:none}
+.end{background:var(--band);color:#fff;--sec:var(--band)}
+.end a{color:#fff}
+.end .small{color:#c3cde4}
+@media(max-width:820px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.matrix{min-width:0}.matrix td,.matrix th{min-width:0}.matrix td:first-child{position:static;box-shadow:none}details.cr dl{grid-template-columns:minmax(0,1fr)}details.cr dd{margin-bottom:8px}.lp li{grid-template-columns:3em minmax(0,1fr);gap:12px}.lp .st{font-size:28px}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.spec{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>How an embedded product is built, layer by layer</h1>
+<div>
+<p>An embedded product is seven layers of work, from silicon to application, and each layer has its own specialists. The biggest fork is the chip. A microcontroller product runs firmware on bare metal or an RTOS. A microprocessor product runs a multi-stage boot chain and Linux. Architecture, testing, security, compliance, build and manufacturing are not layers: they act on all seven.</p>
+<p class="note">Chapter 0 of the course: the map we will expand chapter by chapter. Written 11 December 2026. Versions, regulations and adoption figures are dated and cited; everything else is long-standing engineering practice. Abbreviations are expanded at first use and collected in the glossary.</p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+<a href="#map">Map</a><a href="#definition">Definition</a><a href="#architecture">Product architecture</a><a href="#chips">Chip types</a><a href="#layers">Layers</a><a href="#matrix">Responsibilities</a><a href="#interactions">Interactions</a><a href="#tools">Tools</a><a href="#careers">Careers</a><a href="#explore">Exploring</a><a href="#path">Learning path</a><a href="#check">Self-check</a><a href="#glossary">Glossary</a><a href="#sources">Sources</a>
+</nav>
+
+<section class="band" id="map">
+<div class="wrap">
+<figure style="margin-top:0">
+<div class="lmw">
+<div>
+<div class="lmh"><div>Layer</div><div>In a microcontroller (MCU) product</div><div>In a Linux microprocessor (MPU / SoC) product</div><div>Who builds it</div></div>
+<div class="lr r7"><div><h3>L7 Application</h3>What the customer sees the product do</div><div><b class="k">MCU product: </b>Control loops and state machines in C or C++ tasks</div><div><b class="k">Linux product: </b>Processes in C++, Python or Rust: HMI, web UI, data logger, cloud client</div><div class="who"><b class="k">Who: </b><span>Firmware engineer</span><span>Linux application developer</span></div></div>
+<div class="lr r6"><div><h3>L6 Middleware &amp; connectivity</h3>Reusable stacks most products need</div><div><b class="k">MCU product: </b>lwIP, mbedTLS, LittleFS, MQTT client, Modbus and CANopen stacks, Bluetooth stack</div><div><b class="k">Linux product: </b>OpenSSL, SQLite, MQTT, OPC UA, Qt, update agent (RAUC, SWUpdate, Mender)</div><div class="who"><b class="k">Who: </b><span>Middleware / protocol developer</span></div></div>
+<div class="lr r5"><div><h3>L5 System services</h3>What keeps the system running above the kernel</div><div><b class="k">MCU product: </b>Thin or absent: logging, command shell, file system on top of the RTOS</div><div><b class="k">Linux product: </b>C library, init (systemd or BusyBox), device manager, D-Bus, networking, logging</div><div class="who"><b class="k">Who: </b><span>Firmware engineer</span><span>Linux system engineer</span></div></div>
+<div class="lr r4"><div><h3>L4 OS kernel &amp; drivers</h3>Schedules work and owns the hardware</div><div><b class="k">MCU product: </b>RTOS kernel (FreeRTOS, Zephyr, ThreadX) or a bare-metal loop; HAL and register-level drivers</div><div><b class="k">Linux product: </b>Linux kernel: scheduler, memory manager, driver model, device drivers, device tree</div><div class="who"><b class="k">Who: </b><span>Firmware / RTOS engineer</span><span>Kernel &amp; driver developer</span><span>BSP engineer</span></div></div>
+<div class="lr r3"><div><h3>L3 Boot &amp; platform init</h3>From reset to a running OS or main()</div><div><b class="k">MCU product: </b>Vector table, startup code, clock setup, then main(); optional update bootloader (MCUboot)</div><div><b class="k">Linux product: </b>Boot ROM, then SPL or TF-A (initialises DDR), OP-TEE, U-Boot, then the kernel</div><div class="who"><b class="k">Who: </b><span>Firmware engineer</span><span>BSP / boot engineer</span><span>Silicon vendor (Boot ROM)</span></div></div>
+<div class="lr r2"><div><h3>L2 Board hardware</h3>Chips made into a working circuit</div><div><b class="k">MCU product: </b>MCU, crystal, 3.3 V regulator, transceivers, sensors; 2 to 4 layer PCB</div><div><b class="k">Linux product: </b>SoC, DDR memory, power-management IC, eMMC, Ethernet PHY; 6 to 10 layer PCB, or a module on a carrier board</div><div class="who"><b class="k">Who: </b><span>Hardware designer</span><span>PCB layout</span><span>Hardware validation</span></div></div>
+<div class="lr r1"><div><h3>L1 Silicon</h3>Transistors organised into processors, memory and peripherals</div><div><b class="k">MCU product: </b>Microcontroller: CPU core, flash, SRAM and peripherals on one chip</div><div><b class="k">Linux product: </b>Application SoC: Cortex-A cores, GPU or NPU, DDR controller, often a Cortex-M helper core</div><div class="who"><b class="k">Who: </b><span>Silicon vendor: architects, RTL, verification, physical design</span><span>FPGA engineers (programmable chips)</span></div></div>
+</div>
+<div class="xcol">
+<div class="xh">Across every layer</div>
+<div class="xc"><div>Architecture &amp; requirements</div><div>Verification &amp; test</div><div>Security</div><div>Safety &amp; compliance</div><div>Build, CI &amp; release</div><div>Manufacturing &amp; maintenance</div></div>
+</div>
+</div>
+<figcaption><b>Figure 1. The product stack.</b> Read it from the bottom up: each layer uses the one below it and serves the one above. The two middle columns show how the same layer looks in a microcontroller product and in a Linux product. The six bands on the right are disciplines that act on every layer, not layers of their own. Most products buy L1 from a chip vendor; product companies build L2 to L7.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="definition">
+<div class="wrap">
+<h2>An embedded system is a computer built into a product to do that product's job</h2>
+<div class="grid2">
+<div>
+<p class="lead"><b>Corrected definition.</b> An embedded system is a computer system (processor, memory, input/output and software) that is built into a larger product or machine and dedicated to that product's functions. It senses and controls the physical world or a specific interface, and its hardware and software are designed together under hard limits on cost, power, size, timing, reliability and service life.</p>
+<p>The textbook line, "a computer designed for a specific task", is correct but incomplete. It misses the three things that shape the engineering: the computer is part of something else, it deals with physical signals and deadlines, and it must keep working unattended for years.</p>
+<p>Embedded systems also hide inside computers we do not call embedded. A laptop contains several: the keyboard and battery controller, the SSD controller (often several Arm cores running firmware), the Wi-Fi chip's firmware and the webcam's image processor.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Five common misconceptions</h3>
+<table class="stack">
+<thead><tr><th>Belief</th><th>Correction</th></tr></thead>
+<tbody>
+<tr><td class="rh">"Embedded means microcontroller."</td><td>A router, a car's infotainment unit and an EV charger's main controller run Linux on multi-core SoCs and are all embedded. The role inside a product decides it, not the chip class.</td></tr>
+<tr><td class="rh">"Embedded means no operating system."</td><td>Bare metal, an RTOS (real-time operating system) and embedded Linux are three common choices, and many products use two at once.</td></tr>
+<tr><td class="rh">"Embedded means small and slow."</td><td>Driver-assistance SoCs in cars process camera and radar data at trillions of operations per second. Constraints define embedded work, not size.</td></tr>
+<tr><td class="rh">"Embedded means real-time."</td><td>An airbag controller is hard real-time; a smart TV is not. Real-time behaviour is a requirement you specify and then prove, not a property of the category.</td></tr>
+<tr><td class="rh">"If it runs Linux, it is just a small PC."</td><td>A PC is general-purpose and maintained by its user. An embedded Linux device does one job, boots unattended, survives power cuts, updates itself safely and runs for 10 to 20 years.</td></tr>
+</tbody></table>
+</div>
+</div>
+<h3>What makes embedded engineering different from general software engineering</h3>
+<div class="grid3">
+<div class="card"><b>Physical input and output.</b> Software reacts to voltages, currents, pulses and protocols on wires, which bring noise, timing limits and electrical failure modes.</div>
+<div class="card"><b>Hard resource limits.</b> Kilobytes to a few gigabytes of memory, a fixed CPU budget, a power budget in milliwatts or watts, and a bill-of-materials (BOM) cost target.</div>
+<div class="card"><b>Timing is a requirement.</b> A late answer can be a wrong answer: a motor current loop or a CAN reply has a deadline.</div>
+<div class="card"><b>Hardware and software co-design.</b> A decision on one side changes the other: pin assignments, memory size, which work is done in hardware.</div>
+<div class="card"><b>Unattended and long-lived.</b> Nobody is there to reboot it. It must recover from crashes, power loss and bad updates for a decade or more.</div>
+<div class="card"><b>Regulated.</b> Electromagnetic compatibility (EMC), electrical safety, functional safety and now cybersecurity law decide whether it may be sold.</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="architecture">
+<div class="wrap">
+<h2>Inside an industrial controller: one processor surrounded by power, timing, memory and I/O</h2>
+<p class="lead">The example product is a DIN-rail industrial controller. It reads sensors, drives relays and motors, talks Modbus and CAN to field devices, shows status on a touch display and reports to a server. Figure 2 is its hardware; Figure 1 above is its software.</p>
+<figure>
+<div class="scroll">
+<svg class="dg" viewBox="0 0 1000 712" role="img" aria-label="Hardware block diagram. A column of power, clock, reset and debug blocks on the left feeds an application SoC in the centre. DRAM, eMMC and NOR flash sit above it, communication transceivers to its right, and field inputs, outputs, sensors and the display below it, each joined by a labelled bus.">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="16" y="96" class="sm b">Power, timing and debug</text>
+<rect class="bx" x="16" y="110" width="196" height="40" rx="6"/><text x="114" y="135" text-anchor="middle">24 V DC input</text>
+<line class="ln" x1="114" y1="150" x2="114" y2="163" marker-end="url(#ah2)"/>
+<rect class="bx" x="16" y="166" width="196" height="52" rx="6"/><text x="114" y="187" text-anchor="middle">Protection: fuse, TVS,</text><text x="114" y="205" text-anchor="middle">reverse-polarity diode</text>
+<line class="ln" x1="114" y1="218" x2="114" y2="231" marker-end="url(#ah2)"/>
+<rect class="bx" x="16" y="234" width="196" height="40" rx="6"/><text x="114" y="259" text-anchor="middle">DC-DC: 24 V to 5 V</text>
+<line class="ln" x1="114" y1="274" x2="114" y2="287" marker-end="url(#ah2)"/>
+<rect class="bx" x="16" y="290" width="196" height="52" rx="6"/><text x="114" y="311" text-anchor="middle">PMIC: core, DDR, I/O</text><text x="114" y="329" text-anchor="middle">rails, power-up order</text>
+<rect class="bx" x="16" y="372" width="196" height="52" rx="6"/><text x="114" y="393" text-anchor="middle">Clocks: 24 MHz crystal,</text><text x="114" y="411" text-anchor="middle">32.768 kHz RTC crystal</text>
+<rect class="bx" x="16" y="444" width="196" height="52" rx="6"/><text x="114" y="465" text-anchor="middle">Reset: supervisor,</text><text x="114" y="483" text-anchor="middle">watchdog, button</text>
+<rect class="bx" x="16" y="516" width="196" height="52" rx="6"/><text x="114" y="537" text-anchor="middle">Debug: JTAG/SWD, UART</text><text x="114" y="555" text-anchor="middle">console, boot-mode pins</text>
+<line class="ln" x1="212" y1="316" x2="277" y2="316" marker-end="url(#ah2)"/><text class="lab" x="245" y="309" text-anchor="middle">rails</text>
+<line class="ln" x1="212" y1="398" x2="277" y2="398" marker-end="url(#ah2)"/><text class="lab" x="245" y="391" text-anchor="middle">clocks</text>
+<line class="ln" x1="212" y1="470" x2="277" y2="470" marker-end="url(#ah2)"/><text class="lab" x="245" y="463" text-anchor="middle">reset</text>
+<line class="ln" x1="215" y1="542" x2="277" y2="542" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="245" y="535" text-anchor="middle">debug</text>
+<text x="296" y="15" class="sm b">Memory</text>
+<rect class="bx" x="296" y="24" width="130" height="52" rx="6"/><text x="361" y="45" text-anchor="middle">LPDDR4 DRAM</text><text x="361" y="63" text-anchor="middle" class="sm">working memory</text>
+<rect class="bx" x="436" y="24" width="150" height="52" rx="6"/><text x="511" y="45" text-anchor="middle">eMMC flash</text><text x="511" y="63" text-anchor="middle" class="sm">boot, kernel, rootfs</text>
+<rect class="bx" x="596" y="24" width="108" height="52" rx="6"/><text x="650" y="45" text-anchor="middle">QSPI NOR</text><text x="650" y="63" text-anchor="middle" class="sm">optional boot</text>
+<line class="ln" x1="361" y1="79" x2="361" y2="107" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="368" y="98">DDR bus</text>
+<line class="ln" x1="511" y1="79" x2="511" y2="107" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="518" y="98">8-bit eMMC</text>
+<line class="ln" x1="650" y1="79" x2="650" y2="107" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="657" y="98">QSPI</text>
+<rect class="soc" x="280" y="110" width="440" height="470" rx="10"/>
+<text x="298" y="136" class="b">Application SoC</text>
+<text x="298" y="154" class="sm">An MCU is a smaller, simpler version of this block</text>
+<rect class="ib" x="296" y="168" width="200" height="48" rx="5"/><text x="396" y="188" text-anchor="middle" class="b t13">Cortex-A cores</text><text x="396" y="206" text-anchor="middle" class="sm">caches, MMU; runs Linux</text>
+<rect class="ib" x="504" y="168" width="200" height="48" rx="5"/><text x="604" y="188" text-anchor="middle" class="b t13">Cortex-M core</text><text x="604" y="206" text-anchor="middle" class="sm">real-time tasks, RTOS</text>
+<rect class="ib" x="296" y="226" width="96" height="48" rx="5"/><text x="344" y="246" text-anchor="middle" class="t13">Boot ROM</text><text x="344" y="264" text-anchor="middle" class="sm">vendor code</text>
+<rect class="ib" x="400" y="226" width="96" height="48" rx="5"/><text x="448" y="246" text-anchor="middle" class="t13">On-chip</text><text x="448" y="264" text-anchor="middle" class="t13">SRAM</text>
+<rect class="ib" x="504" y="226" width="96" height="48" rx="5"/><text x="552" y="246" text-anchor="middle" class="t13">GPU / NPU</text><text x="552" y="264" text-anchor="middle" class="sm">graphics, AI</text>
+<rect class="ib" x="608" y="226" width="96" height="48" rx="5"/><text x="656" y="246" text-anchor="middle" class="t13">Security</text><text x="656" y="264" text-anchor="middle" class="sm">eFuses, crypto</text>
+<rect class="ic" x="296" y="284" width="408" height="26" rx="4"/><text x="500" y="302" text-anchor="middle" class="ict t13">Interconnect: AXI / AHB / APB buses</text>
+<rect class="ib" x="296" y="320" width="132" height="44" rx="5"/><text x="362" y="338" text-anchor="middle" class="t13">DDR</text><text x="362" y="355" text-anchor="middle" class="t13">controller</text>
+<rect class="ib" x="434" y="320" width="132" height="44" rx="5"/><text x="500" y="338" text-anchor="middle" class="t13">Interrupt</text><text x="500" y="355" text-anchor="middle" class="t13">controller</text>
+<rect class="ib" x="572" y="320" width="132" height="44" rx="5"/><text x="638" y="338" text-anchor="middle" class="t13">DMA</text><text x="638" y="355" text-anchor="middle" class="t13">engines</text>
+<rect class="ib" x="296" y="372" width="132" height="44" rx="5"/><text x="362" y="390" text-anchor="middle" class="t13">Timers, PWM,</text><text x="362" y="407" text-anchor="middle" class="t13">watchdog</text>
+<rect class="ib" x="434" y="372" width="132" height="44" rx="5"/><text x="500" y="390" text-anchor="middle" class="t13">Clock and reset</text><text x="500" y="407" text-anchor="middle" class="t13">unit, PLLs</text>
+<rect class="ib" x="572" y="372" width="132" height="44" rx="5"/><text x="638" y="390" text-anchor="middle" class="t13">Power control</text><text x="638" y="407" text-anchor="middle" class="t13">sleep, DVFS</text>
+<text x="296" y="438" class="sm">Peripheral controllers</text>
+<rect class="ib" x="296" y="446" width="76" height="32" rx="5"/><text x="334" y="467" text-anchor="middle" class="t13">UART</text>
+<rect class="ib" x="379" y="446" width="76" height="32" rx="5"/><text x="417" y="467" text-anchor="middle" class="t13">SPI</text>
+<rect class="ib" x="462" y="446" width="76" height="32" rx="5"/><text x="500" y="467" text-anchor="middle" class="t13">I2C</text>
+<rect class="ib" x="545" y="446" width="76" height="32" rx="5"/><text x="583" y="467" text-anchor="middle" class="t13">CAN</text>
+<rect class="ib" x="628" y="446" width="76" height="32" rx="5"/><text x="666" y="467" text-anchor="middle" class="t13">USB</text>
+<rect class="ib" x="296" y="486" width="76" height="32" rx="5"/><text x="334" y="507" text-anchor="middle" class="t13">Ethernet</text>
+<rect class="ib" x="379" y="486" width="76" height="32" rx="5"/><text x="417" y="507" text-anchor="middle" class="t13">eMMC/SD</text>
+<rect class="ib" x="462" y="486" width="76" height="32" rx="5"/><text x="500" y="507" text-anchor="middle" class="t13">GPIO</text>
+<rect class="ib" x="545" y="486" width="76" height="32" rx="5"/><text x="583" y="507" text-anchor="middle" class="t13">ADC</text>
+<rect class="ib" x="628" y="486" width="76" height="32" rx="5"/><text x="666" y="507" text-anchor="middle" class="t13">Display</text>
+<rect class="ib dl" x="296" y="530" width="408" height="40" rx="5"/><text x="500" y="546" text-anchor="middle" class="sm">Software controls every block by reading and writing its</text><text x="500" y="562" text-anchor="middle" class="sm">memory-mapped registers at fixed addresses</text>
+<text x="800" y="118" class="sm b">Communication</text>
+<rect class="bx" x="800" y="130" width="184" height="48" rx="6"/><text x="892" y="150" text-anchor="middle">Ethernet PHY, RJ45</text><text x="892" y="168" text-anchor="middle" class="sm">plant network</text>
+<rect class="bx" x="800" y="188" width="184" height="48" rx="6"/><text x="892" y="208" text-anchor="middle">RS-485 transceiver</text><text x="892" y="226" text-anchor="middle" class="sm">isolated, Modbus RTU</text>
+<rect class="bx" x="800" y="246" width="184" height="48" rx="6"/><text x="892" y="266" text-anchor="middle">CAN transceiver</text><text x="892" y="284" text-anchor="middle" class="sm">isolated, CAN bus</text>
+<rect class="bx" x="800" y="304" width="184" height="48" rx="6"/><text x="892" y="324" text-anchor="middle">USB port</text><text x="892" y="342" text-anchor="middle" class="sm">service, storage</text>
+<rect class="bx" x="800" y="362" width="184" height="48" rx="6"/><text x="892" y="382" text-anchor="middle">Wi-Fi + Bluetooth</text><text x="892" y="400" text-anchor="middle" class="sm">radio module</text>
+<rect class="bx" x="800" y="420" width="184" height="48" rx="6"/><text x="892" y="440" text-anchor="middle">LTE modem</text><text x="892" y="458" text-anchor="middle" class="sm">backup uplink</text>
+<rect class="bx" x="800" y="478" width="184" height="48" rx="6"/><text x="892" y="498" text-anchor="middle">Secure element</text><text x="892" y="516" text-anchor="middle" class="sm">keys, certificates</text>
+<line class="ln" x1="723" y1="154" x2="797" y2="154" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="760" y="147" text-anchor="middle">RGMII</text>
+<line class="ln" x1="723" y1="212" x2="797" y2="212" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="760" y="205" text-anchor="middle">UART</text>
+<line class="ln" x1="723" y1="270" x2="797" y2="270" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="760" y="263" text-anchor="middle">CAN</text>
+<line class="ln" x1="723" y1="328" x2="797" y2="328" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="760" y="321" text-anchor="middle">USB</text>
+<line class="ln" x1="723" y1="386" x2="797" y2="386" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="760" y="379" text-anchor="middle">SDIO</text>
+<line class="ln" x1="723" y1="444" x2="797" y2="444" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="760" y="437" text-anchor="middle">USB</text>
+<line class="ln" x1="723" y1="502" x2="797" y2="502" marker-start="url(#ah2)" marker-end="url(#ah2)"/><text class="lab" x="760" y="495" text-anchor="middle">I2C</text>
+<text x="16" y="600" class="sm b">Field I/O and operator interface</text>
+<line class="ln" x1="500" y1="582" x2="500" y2="640"/>
+<text class="lab" x="508" y="603">GPIO, ADC, I2C, SPI, PWM, display interface</text>
+<line class="ln" x1="106" y1="612" x2="894" y2="612" style="stroke-width:2"/>
+<line class="ln" x1="106" y1="612" x2="106" y2="640"/><line class="ln" x1="303" y1="612" x2="303" y2="640"/><line class="ln" x1="697" y1="612" x2="697" y2="640"/><line class="ln" x1="894" y1="612" x2="894" y2="640"/>
+<rect class="bx" x="16" y="640" width="180" height="56" rx="6"/><text x="106" y="663" text-anchor="middle">Digital inputs</text><text x="106" y="682" text-anchor="middle" class="sm">24 V, opto-isolated</text>
+<rect class="bx" x="213" y="640" width="180" height="56" rx="6"/><text x="303" y="663" text-anchor="middle">Analog inputs</text><text x="303" y="682" text-anchor="middle" class="sm">4–20 mA into the ADC</text>
+<rect class="bx" x="410" y="640" width="180" height="56" rx="6"/><text x="500" y="663" text-anchor="middle">Relay outputs</text><text x="500" y="682" text-anchor="middle" class="sm">and transistor outputs</text>
+<rect class="bx" x="607" y="640" width="180" height="56" rx="6"/><text x="697" y="663" text-anchor="middle">Sensors on I2C / SPI</text><text x="697" y="682" text-anchor="middle" class="sm">temperature, humidity</text>
+<rect class="bx" x="804" y="640" width="180" height="56" rx="6"/><text x="894" y="663" text-anchor="middle">Display + touch</text><text x="894" y="682" text-anchor="middle" class="sm">LEDs, buttons</text>
+</svg>
+</div>
+<figcaption><b>Figure 2. Hardware block diagram of the controller, built around an application SoC.</b> Arrows into the SoC carry power, clocks and reset; every other line is labelled with the bus or interface it uses. An MCU version keeps the same outer blocks but drops the external DRAM, eMMC and power-management IC (PMIC), because the MCU has its memory on-chip and runs from one or two supply rails.</figcaption>
+</figure>
+
+<h3>What each block does, why it exists, and what fails when it is wrong</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Block</th><th>Its job</th><th>Why it exists</th><th>Typical failure when it is wrong</th></tr></thead>
+<tbody>
+<tr><td class="rh">Power input and protection</td><td>Accepts the 24 V field supply and survives reverse wiring, surges and electrostatic discharge (ESD)</td><td>Industrial supplies are noisy and installers make wiring mistakes</td><td>Resets whenever a motor starts; a burnt input stage after a surge</td></tr>
+<tr><td class="rh">Regulators and PMIC</td><td>Produce each rail (for example 0.8 V core, 1.1 V DDR, 1.8 V and 3.3 V I/O) and switch them on in the order the SoC requires</td><td>Modern chips need several precise voltages, and the wrong order can stop a chip from booting</td><td>Board never boots; random crashes caused by ripple on the core rail</td></tr>
+<tr><td class="rh">Clocks</td><td>Crystals give a stable reference; phase-locked loops (PLLs) inside the chip multiply it for the CPU, DDR, USB and Ethernet</td><td>Every synchronous circuit and every serial protocol depends on an accurate clock</td><td>Garbled UART text from a baud-rate error, USB that will not enumerate, a drifting real-time clock (RTC)</td></tr>
+<tr><td class="rh">Reset</td><td>Holds the chip in reset until power is stable; a watchdog resets a hung system</td><td>Starting on unstable power leaves registers and memory in undefined states</td><td>Boots only sometimes; units stuck in the field until someone power-cycles them</td></tr>
+<tr><td class="rh">Processor (MCU or SoC)</td><td>Runs the software; contains CPU cores, on-chip memory and peripheral controllers</td><td>The decision-making centre of the product</td><td>Too small: no room for features or updates. Too big: cost, heat and boot time</td></tr>
+<tr><td class="rh">RAM: on-chip SRAM, external DDR</td><td>Working memory for code and data while running</td><td>Fast but volatile: contents vanish at power-off</td><td>Crashes and silent data corruption; DDR training failures at temperature extremes</td></tr>
+<tr><td class="rh">Non-volatile memory: flash, eMMC, NOR, EEPROM</td><td>Stores boot loaders, kernel, root file system, application, calibration and configuration</td><td>Keeps software and data across power cycles</td><td>Bricked units after an interrupted update; corrupted file systems after power cuts; flash wear-out</td></tr>
+<tr><td class="rh">Communication interfaces</td><td>Ethernet, RS-485, CAN, USB, Wi-Fi, Bluetooth and cellular, each with a transceiver or PHY (physical-layer chip) between the SoC and the cable or antenna</td><td>The controller must talk to field devices, operators and servers</td><td>Interoperability failures, noise-induced errors, a dead port after a surge</td></tr>
+<tr><td class="rh">Field I/O</td><td>Digital inputs and outputs, 4–20 mA analog inputs, relays, PWM (pulse-width modulation) outputs to motor drivers</td><td>This is how the controller senses and acts on the machine</td><td>Wrong readings from ground noise; outputs left on after a software crash</td></tr>
+<tr><td class="rh">Operator interface (HMI)</td><td>Display, touch, LEDs, buttons; HMI means human-machine interface</td><td>Local status and control without a laptop</td><td>A frozen screen while the control logic still runs, or the reverse</td></tr>
+<tr><td class="rh">Debug and service</td><td>JTAG or SWD debug port, UART console, boot-mode pins, USB recovery mode</td><td>Board bring-up, factory programming and recovery of a broken unit</td><td>A unit that cannot be recovered without a soldering iron</td></tr>
+<tr><td class="rh">Security hardware</td><td>One-time-programmable eFuses, crypto engines, a secure element or TPM (Trusted Platform Module)</td><td>Stores keys and lets the boot chain verify the firmware it loads</td><td>Cloned products, tampered firmware, leaked device credentials</td></tr>
+<tr><td class="rh">Mechanics and thermal</td><td>Enclosure, heat paths, connectors, isolation distances, conformal coating</td><td>Heat, vibration, dust and dangerous voltages destroy electronics or endanger people</td><td>Throttling or shutdown in a hot cabinet; cracked solder joints from vibration</td></tr>
+</tbody></table></div>
+
+<h3>Three different maps that are easy to mix up</h3>
+<div class="grid3">
+<div class="card"><b>The stack: what sits on what.</b> Layers L1 to L7 in Figure 1. Time does not appear in it. It answers "which code talks to which?"</div>
+<div class="card"><b>The boot sequence: what runs first.</b> Milliseconds to seconds, repeated at every power-on. It answers "what executes after reset?" See the boot trace under <a href="#interactions">Interactions</a>.</div>
+<div class="card"><b>The lifecycle: what the team does first.</b> Months to years, once per product. It answers "what do we build before what?" See Figure 3.</div>
+</div>
+<p style="margin-top:14px">The flow in your brief mixed all three. "Boot process" belongs to the boot sequence; "operating system, kernel, device drivers" belongs to the stack; the rest is lifecycle. Keeping them apart removes most of the confusion about where boot loaders and BSPs fit.</p>
+
+<figure>
+<div class="scroll">
+<div class="lc">
+<div></div><div class="ph">Define</div><div class="ph">Architect</div><div class="ph">Design and build</div><div class="ph">Integrate and bring up</div><div class="ph">Validate and certify</div><div class="ph">Produce</div><div class="ph">Operate and maintain</div>
+<div class="tr" style="grid-row:2;grid-column:1">Product and systems</div>
+<div class="bar t1" style="grid-row:2;grid-column:2">Requirements, regulations, cost and lifetime targets</div>
+<div class="bar t1" style="grid-row:2;grid-column:3">Split work between hardware and software; choose chip, OS and stacks; set budgets</div>
+<div class="bar t1" style="grid-row:2;grid-column:4/7">Interface specifications, design reviews, change control</div>
+<div class="bar t1" style="grid-row:2;grid-column:8">Field feedback feeds the next version</div>
+<div class="tr" style="grid-row:3;grid-column:1">Hardware</div>
+<div class="bar t2" style="grid-row:3;grid-column:3">Shortlist chips and test them on evaluation kits</div>
+<div class="bar t2" style="grid-row:3;grid-column:4">Schematic, PCB layout, first prototype build (EVT)</div>
+<div class="bar t2" style="grid-row:3;grid-column:5">Bring up the first boards with the software team</div>
+<div class="bar t2" style="grid-row:3;grid-column:6">DVT: thermal, EMC pre-scans, reliability</div>
+<div class="bar t2" style="grid-row:3;grid-column:8">Cost-down; replace obsolete parts</div>
+<div class="tr" style="grid-row:4;grid-column:1">Software</div>
+<div class="bar t3" style="grid-row:4;grid-column:3">Toolchain, build and CI; start on evaluation kits and emulators</div>
+<div class="bar t3" style="grid-row:4;grid-column:4">Drivers, OS, middleware and application</div>
+<div class="bar t3" style="grid-row:4;grid-column:5">Port to the custom board: device tree, pin mux, BSP</div>
+<div class="bar t3" style="grid-row:4;grid-column:6">Fixes, optimisation, release candidates</div>
+<div class="bar t3" style="grid-row:4;grid-column:7">Factory image and programming tools</div>
+<div class="bar t3" style="grid-row:4;grid-column:8">Signed OTA updates and security patches</div>
+<div class="tr" style="grid-row:5;grid-column:1">Test and quality</div>
+<div class="bar t4" style="grid-row:5;grid-column:3">Test strategy derived from the requirements</div>
+<div class="bar t4" style="grid-row:5;grid-column:4/6">Unit and integration tests run in CI on every change</div>
+<div class="bar t4" style="grid-row:5;grid-column:6">System tests, hardware-in-the-loop, field trials</div>
+<div class="bar t4" style="grid-row:5;grid-column:8">Regression tests on every update</div>
+<div class="tr" style="grid-row:6;grid-column:1">Manufacturing</div>
+<div class="bar t5" style="grid-row:6;grid-column:4">Design-for-manufacture and design-for-test reviews</div>
+<div class="bar t5" style="grid-row:6;grid-column:6">Test fixtures, programming, key provisioning</div>
+<div class="bar t5" style="grid-row:6;grid-column:7">PVT, then volume production</div>
+<div class="bar t5" style="grid-row:6;grid-column:8">Analysis of returned units (RMA)</div>
+<div class="tr" style="grid-row:7;grid-column:1">Security and compliance</div>
+<div class="bar t6" style="grid-row:7;grid-column:3">Threat model; list of standards to meet</div>
+<div class="bar t6" style="grid-row:7;grid-column:4/6">Secure boot, signed updates, hardening</div>
+<div class="bar t6" style="grid-row:7;grid-column:6">Certification: EMC, safety, radio; penetration test</div>
+<div class="bar t6" style="grid-row:7;grid-column:8">Vulnerability monitoring and mandatory reporting</div>
+</div>
+</div>
+<figcaption><b>Figure 3. A corrected product lifecycle.</b> Time runs left to right and the tracks run in parallel. Software starts together with hardware, testing starts at the beginning, and engineering continues after launch. EVT, DVT and PVT are the engineering, design and production validation builds: prototype rounds of increasing maturity, each followed by fixes.</figcaption>
+</figure>
+
+<h3>What changed from the flow in your brief</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Your flow said</th><th>What actually happens</th></tr></thead>
+<tbody>
+<tr><td class="rh">Hardware design, PCB design, then silicon / processor selection</td><td>The processor is chosen during architecture, before any schematic exists. The schematic is drawn around the chosen chip's package, power rails, memory interface and pins.</td></tr>
+<tr><td class="rh">Board bring-up, then boot process</td><td>Boot is not a project stage. It is what the device does at every power-on. Bring-up is the stage where hardware and software engineers first make that boot work on new boards, together.</td></tr>
+<tr><td class="rh">Firmware / bootloader, operating system, kernel, device drivers</td><td>These are layers, mostly built in parallel by different people. The kernel is the core of the operating system and the drivers live inside the kernel, so they cannot be sequential steps.</td></tr>
+<tr><td class="rh">Software after hardware</td><td>Software starts on evaluation kits, emulators (QEMU, Renode) or FPGA prototypes while the board is being designed, then moves to the custom board at bring-up.</td></tr>
+<tr><td class="rh">Testing near the end</td><td>Every design level has a matching test level (the V-model), and automated tests run on every code change from the first week.</td></tr>
+<tr><td class="rh">Not in the flow</td><td>Prototype rounds (EVT, DVT, PVT), certification (EMC, electrical safety, radio), security engineering, manufacturing test and key provisioning, component obsolescence, end of life.</td></tr>
+<tr><td class="rh">Maintenance as the last box</td><td>Maintenance is active engineering for the product's whole life: signed over-the-air (OTA) updates, vulnerability monitoring and field-failure analysis. In the EU, reporting actively exploited vulnerabilities has been mandatory since 11 September 2026 under the Cyber Resilience Act <a class="cite" href="#s7">[7]</a>.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="chips">
+<div class="wrap">
+<h2>CPU, MCU, MPU, SoC, FPGA and ASIC answer four different questions</h2>
+<p class="lead">These six terms are usually taught as one list of chip types. They are not: two of them are not chip categories at all, and real chips belong to several at once.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Question</th><th>Term</th><th>Short answer</th></tr></thead>
+<tbody>
+<tr><td class="rh">What executes the instructions?</td><td>CPU</td><td>A processor core: a component inside a chip, not a chip category. Arm designs cores and licenses them; chip vendors build them into products.</td></tr>
+<tr><td class="rh">What kind of processor chip is it?</td><td>MCU or MPU</td><td>An MCU is self-contained and runs its program from on-chip flash. An MPU needs external DRAM and storage and runs a full operating system.</td></tr>
+<tr><td class="rh">How much of the system is on one die?</td><td>SoC</td><td>A system on chip integrates processors, accelerators, memory controllers and peripherals. Most modern MPUs and many MCUs are SoCs.</td></tr>
+<tr><td class="rh">Is the hardware itself programmable or custom?</td><td>FPGA or ASIC</td><td>An FPGA is reconfigurable hardware you program with a circuit description. An ASIC is a chip whose circuit is fixed at manufacture for one purpose.</td></tr>
+</tbody></table></div>
+
+<h3>An analogy, and where it breaks</h3>
+<div class="grid3">
+<div class="card"><b>CPU: the cook.</b> Follows a recipe (the program) one step at a time, very fast.</div>
+<div class="card"><b>MCU: a food truck.</b> Cook, small pantry (flash), small counter (SRAM) and tools (peripherals) built in. Opens instantly, uses little power, limited menu.</div>
+<div class="card"><b>MPU: a head chef with an external storeroom.</b> Depends on a large store (DDR) and a recipe archive (eMMC). Far more capacity, but it takes time to open each morning (boot).</div>
+<div class="card"><b>SoC: a whole restaurant in one building.</b> Several cooks (CPU cores), specialists (GPU, DSP, NPU), a loading dock (memory controller) and corridors (interconnect).</div>
+<div class="card"><b>FPGA: a kitchen you rebuild into an assembly line.</b> Massively parallel, but you design the line, not the recipe.</div>
+<div class="card"><b>ASIC: a factory built for one dish.</b> Cheapest and fastest per plate at huge volume; costs millions to build and cannot be changed.</div>
+</div>
+<p class="small" style="margin-top:12px">Where it breaks: real chips mix these. An SoC often contains MCU-class cores next to its big cores, and an FPGA can contain hard CPU cores.</p>
+
+<h3>Technical comparison</h3>
+<div class="scroll"><table class="stack" style="min-width:1100px">
+<thead><tr><th>Term</th><th>What it is</th><th>Memory</th><th>Typical software</th><th>Programmed with</th><th>Best at</th><th>Weak at</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td class="rh">CPU core</td><td>Instruction-executing engine: registers, ALU (arithmetic logic unit), control unit, pipeline, often caches</td><td>Uses what the chip around it provides</td><td>Any</td><td>Machine code produced by a compiler from C, C++, Rust or assembly</td><td>General-purpose computation</td><td>Nothing on its own: needs memory and I/O</td><td>Arm Cortex-M4, Cortex-A53; RISC-V cores from SiFive or Andes</td></tr>
+<tr><td class="rh">MCU (microcontroller unit)</td><td>CPU, flash, SRAM, peripherals and clocks on one chip</td><td>Kilobytes to a few megabytes, on-chip; code runs straight from flash</td><td>Bare metal or an RTOS</td><td>C or C++ with a vendor HAL or registers</td><td>Real-time control, low power, instant start, low cost</td><td>Large memory, rich OS, complex UI</td><td>STM32, NXP MCX, TI MSPM0, Renesas RA, Microchip SAM, Nordic nRF, Espressif ESP32, Raspberry Pi RP2350</td></tr>
+<tr><td class="rh">MPU (microprocessor unit)</td><td>Application-class CPU with an MMU, caches and an external memory interface</td><td>External DDR (hundreds of MB to several GB) plus eMMC, NAND or SD storage</td><td>Linux, Android, QNX</td><td>C, C++, Python, Rust on an OS</td><td>Networking, UI, file systems, large software</td><td>Boot time, power, board complexity, hard real-time</td><td>NXP i.MX 6ULL and i.MX 93, TI AM62x, ST STM32MP1 and MP2, Microchip SAMA7, Rockchip RK3568</td></tr>
+<tr><td class="rh">SoC (system on chip)</td><td>A whole system on one die: CPU clusters, GPU, DSP or NPU, interconnect, memory controllers, peripherals, sometimes radios</td><td>Depends on the class</td><td>Often Linux on the big cores and an RTOS on helper cores</td><td>As for MPUs and MCUs</td><td>Integration: fewer chips, lower power, smaller boards</td><td>Complexity, very long documentation, dependence on one vendor</td><td>i.MX 8M Plus (four Cortex-A53, a Cortex-M7, an NPU), TI AM62x (Cortex-A53 and Cortex-M4F), Nordic nRF5340 (a "Bluetooth SoC" with two Cortex-M33)</td></tr>
+<tr><td class="rh">FPGA (field-programmable gate array)</td><td>An array of configurable logic blocks, routing, block RAM, DSP slices and I/O, configured at power-up by a bitstream</td><td>Block RAM on chip, plus external memory</td><td>Your own digital circuits; optional soft or hard CPU cores</td><td>Verilog, SystemVerilog or VHDL; high-level synthesis (HLS) from C++</td><td>True parallelism, nanosecond determinism, custom high-speed I/O, low-volume custom logic</td><td>Unit cost, power, design and verification effort</td><td>AMD (Xilinx) Artix and Zynq, Altera Cyclone and Agilex, Lattice iCE40 and ECP5, Microchip PolarFire</td></tr>
+<tr><td class="rh">ASIC (application-specific integrated circuit)</td><td>A chip designed for one product or company; its circuit is fixed at manufacture</td><td>Designed in</td><td>Fixed function, or embedded cores running firmware</td><td>RTL in SystemVerilog, then the full chip flow to a foundry</td><td>Best performance per watt and lowest unit cost at very high volume</td><td>Millions in non-recurring engineering (NRE) cost, one to three years of work, and a bug needs a new silicon spin</td><td>Smartphone application processors, Google TPU, crypto-mining chips, automotive radar chips</td></tr>
+</tbody></table></div>
+
+<div class="grid2" style="margin-top:20px">
+<div class="fixbox">
+<h3>"MPU" means two different things</h3>
+<p style="margin:0">On a Cortex-M datasheet, MPU means <b>memory protection unit</b>: hardware that fences off memory regions but cannot translate addresses. Linux needs an <b>MMU</b> (memory management unit) for virtual memory, which is why mainstream Linux does not run on Cortex-M parts. Always check which MPU a document means.</p>
+</div>
+<div class="fixbox">
+<h3>Every standard chip is an ASIC to its maker</h3>
+<p style="margin:0">MCUs, MPUs and SoCs are all designed with ASIC flows by their vendors. In conversation, "ASIC" means a chip made for one customer or product. Chips sold to everyone are standard products; single-function ones such as an Ethernet PHY or a USB-to-UART bridge are called ASSPs (application-specific standard products).</p>
+</div>
+</div>
+
+<h3>Flexibility against efficiency</h3>
+<div class="spec">
+<div style="background:var(--l7);color:var(--lt)">Software on a CPU (MCU, MPU)</div>
+<div style="background:var(--l6);color:var(--lt)">DSP</div>
+<div style="background:var(--l5);color:var(--lt)">GPU or NPU</div>
+<div style="background:var(--l3);color:#fff">FPGA</div>
+<div style="background:var(--l1);color:#fff">ASIC</div>
+</div>
+<p class="small">Left to right: from easy to change, cheap to start and slower per watt, to hard to change, expensive to start and faster per watt. Products often combine several, for example an MCU for control plus an FPGA for a high-speed data path.</p>
+
+<h3>What changes with the chip choice</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>Bare-metal MCU</th><th>RTOS on an MCU</th><th>Linux on an MPU or SoC</th></tr></thead>
+<tbody>
+<tr><td class="rh">Boot loader</td><td>Optional; needed for field updates</td><td>Optional; MCUboot is common</td><td>Required, usually in several stages</td></tr>
+<tr><td class="rh">Operating system</td><td>None: a main loop (superloop) plus interrupts</td><td>RTOS kernel linked into one binary with the application</td><td>Linux kernel plus a separate user space</td></tr>
+<tr><td class="rh">Memory model</td><td>Physical addresses, one program</td><td>Physical addresses; tasks share memory; the memory protection unit can fence regions</td><td>Virtual memory through the MMU; each process is isolated</td></tr>
+<tr><td class="rh">Hardware description</td><td>Code, headers and configurator files (CubeMX, SysConfig)</td><td>The same; Zephyr uses a devicetree at build time</td><td>Device tree blob loaded at boot</td></tr>
+<tr><td class="rh">Drivers</td><td>Your code on registers or a vendor HAL</td><td>RTOS or vendor driver layer</td><td>Kernel drivers; applications reach them through <code>/dev</code>, sysfs and sockets</td></tr>
+<tr><td class="rh">File system</td><td>Rare</td><td>Common for logs and settings (LittleFS, FatFS)</td><td>Always: a root file system (ext4, squashfs, UBIFS)</td></tr>
+<tr><td class="rh">Updates</td><td>Boot loader with two image slots</td><td>MCUboot image swap</td><td>A/B partitions with RAUC, SWUpdate, Mender or OSTree</td></tr>
+<tr><td class="rh">Start-up time</td><td>Microseconds to milliseconds</td><td>Milliseconds</td><td>Seconds; about one second with careful tuning</td></tr>
+<tr><td class="rh">Hard real-time</td><td>Best: you control every cycle</td><td>Good, with timing analysis</td><td>Needs PREEMPT_RT (in mainline since Linux 6.12 <a class="cite" href="#s17">[17]</a>) or a helper core for tight loops</td></tr>
+<tr><td class="rh">Typical team</td><td>One to three firmware engineers</td><td>A firmware team</td><td>BSP, driver, system, application and test engineers</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="layers">
+<div class="wrap">
+<h2>The corrected classification: seven product layers and six disciplines that cross them</h2>
+<p class="lead">Your A to I list was a good start, and its bottom-to-top order is right. Its main problem is that it mixes four things that industry keeps apart.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Term</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td class="rh">Layer</td><td>A level of the product: what sits on what</td><td>L4, the OS kernel and drivers</td></tr>
+<tr><td class="rh">Discipline</td><td>A body of knowledge you can be expert in, at one or more layers</td><td>Real-time systems, signal integrity, security</td></tr>
+<tr><td class="rh">Role or job title</td><td>What a company calls a position; it varies between companies</td><td>"Firmware engineer" means MCU code at one company, Linux drivers at another and SSD controller code at a third</td></tr>
+<tr><td class="rh">Activity</td><td>Something you do at any layer</td><td>Design, verify, integrate, debug, document</td></tr>
+</tbody></table></div>
+
+<h3>Your layers, checked one by one</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Your layer</th><th>Verdict</th><th>Where it belongs</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="rh">A. Semiconductor, processor and digital logic</td><td><span class="pill">Keep, narrow it</span></td><td>L1 Silicon, with FPGA design as a sibling discipline</td><td>This work happens at chip companies, not at most product companies. Digital hardware on a board belongs to L2, and PCB layout does not belong here (see the box below).</td></tr>
+<tr><td class="rh">B. Hardware, PCB and board</td><td><span class="pill">Keep</span></td><td>L2 Board hardware</td><td>Add power electronics, analog, RF, EMC and compliance. Board bring-up is shared with software engineers.</td></tr>
+<tr><td class="rh">C. Processor integration and firmware</td><td><span class="pill fix">Split</span></td><td>L3 and L4 on MCU products; the same work on a Linux product is BSP work (your F)</td><td>"Firmware" means the whole program on an MCU, but only boot code and device binaries on a Linux product.</td></tr>
+<tr><td class="rh">D. Boot ROM, bootloader and system boot</td><td><span class="pill fix">Merge</span></td><td>L3 Boot and platform init</td><td>Boot is a runtime sequence owned by several people: the silicon vendor writes the Boot ROM; firmware or BSP engineers write and port the boot loaders.</td></tr>
+<tr><td class="rh">E. Operating system and RTOS</td><td><span class="pill fix">Split</span></td><td>OS theory is foundation knowledge for every software role; using an RTOS is firmware work (L4); writing RTOS kernels is a niche role</td><td>Very few engineers write an RTOS kernel. Most configure one and build on it.</td></tr>
+<tr><td class="rh">F. Linux kernel and BSP</td><td><span class="pill">Keep</span></td><td>L3 and L4 on Linux products, plus the build system</td><td>A BSP (board support package) spans the boot loader, kernel configuration, device tree, drivers and image recipes. It is a deliverable, not a single layer.</td></tr>
+<tr><td class="rh">G. Linux user space and system software</td><td><span class="pill">Keep</span></td><td>L5 System services</td><td>Small companies often merge it into a "platform" team (with F) or an "application" team (with H).</td></tr>
+<tr><td class="rh">H. Middleware, communication and application</td><td><span class="pill fix">Split</span></td><td>L6 Middleware and connectivity; L7 Application</td><td>Different skills: protocol correctness and reuse on one side, product behaviour and UI on the other. Both exist on MCU and Linux products.</td></tr>
+<tr><td class="rh">I. Testing, debugging, validation and production</td><td><span class="pill fix">Move out of the stack</span></td><td>Cross-cutting disciplines X2 (verification and test) and X6 (manufacturing and maintenance)</td><td>Every layer has its own verification: silicon verification, board validation, unit tests, system tests, factory tests. Debugging is a skill every role needs, not a layer.</td></tr>
+<tr><td class="rh">Not in your list</td><td><span class="pill fix">Add</span></td><td>X1 Architecture, X3 Security, X4 Safety and compliance, X5 Build, CI and release; specialities such as power electronics, RF, HMI and edge AI</td><td>These decide whether a product can ship at all, and each has dedicated engineers.</td></tr>
+</tbody></table></div>
+
+<h3>The six cross-cutting disciplines</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Discipline</th><th>What it does at every layer</th><th>Typical roles</th></tr></thead>
+<tbody>
+<tr><td class="rh">X1 Architecture and requirements</td><td>Splits work between hardware and software; chooses chips, OS and stacks; sets budgets for power, memory, cost and timing; defines interfaces</td><td>System architect, systems engineer, technical lead</td></tr>
+<tr><td class="rh">X2 Verification, validation and test</td><td>Silicon verification, board validation, unit and integration tests, hardware-in-the-loop (HIL) rigs, system and regression tests</td><td>Verification engineer, validation engineer, test automation engineer</td></tr>
+<tr><td class="rh">X3 Security</td><td>Secure boot, key storage, signed and encrypted updates, hardening, vulnerability handling, SBOM (software bill of materials)</td><td>Embedded security engineer, product security engineer</td></tr>
+<tr><td class="rh">X4 Safety and compliance</td><td>Functional safety (IEC 61508; ISO 26262 for cars; IEC 62304 for medical software), EMC, radio and electrical-safety certification, industrial security (IEC 62443)</td><td>Functional safety engineer, compliance engineer</td></tr>
+<tr><td class="rh">X5 Build, CI and release</td><td>Toolchains, build systems, reproducible builds, continuous integration (CI) pipelines, versioning, release packaging</td><td>Build and release engineer, embedded DevOps engineer</td></tr>
+<tr><td class="rh">X6 Manufacturing and maintenance</td><td>Design for manufacture and test, factory test fixtures, programming and key provisioning, field returns, obsolescence</td><td>Manufacturing test engineer, sustaining engineer, field application engineer (FAE)</td></tr>
+</tbody></table></div>
+
+<div class="fixbox">
+<h3>Do PCB layout engineers work at the silicon level? No.</h3>
+<p style="margin:0">Two jobs share the word "layout". A <b>physical design engineer</b> (L1) places transistors and routes wires inside a chip at nanometre scale, using tools such as Cadence Innovus or Synopsys Fusion Compiler, and hands a GDSII file to a foundry. A <b>PCB layout engineer</b> (L2) places chips and routes copper traces on a circuit board at millimetre scale, using Altium Designer, Cadence Allegro or KiCad, and hands Gerber or ODB++ files to a board fabricator. Different physics, tools, employers and careers.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="matrix">
+<div class="wrap">
+<h2>The responsibility matrix: who builds which part, with what, and how to prove you can</h2>
+<p class="lead">One row per engineering discipline. The first column stays in place while you scroll sideways; on a phone each row becomes a card. Tools named here are the common ones in 2026, not a complete list.</p>
+<div class="scroll"><table class="stack matrix">
+<thead><tr><th>Layer</th><th>Industry name</th><th>Job titles</th><th>Main responsibility</th><th>Languages</th><th>Technologies and protocols</th><th>Development tools</th><th>Hardware tools</th><th>Required fundamentals</th><th>Advanced knowledge</th><th>Typical deliverables</th><th>How to show job readiness</th></tr></thead>
+<tbody>
+<tr><td class="rh">L1 Silicon</td><td>Semiconductor / IC design and verification (VLSI)</td><td>CPU or SoC architect, RTL design engineer, design verification engineer, DFT engineer, physical design engineer, post-silicon validation engineer</td><td>Turn a chip specification into verified, manufacturable silicon</td><td>SystemVerilog, Verilog, VHDL; Tcl and Python for tool flows; C/C++ for reference models</td><td>AMBA buses (AXI, AHB, APB), UVM, low-power intent (UPF), standard-cell libraries, DDR, PCIe and USB IP</td><td>Synopsys VCS and Fusion Compiler; Cadence Xcelium, Genus and Innovus; Siemens Questa; Verilator and Yosys (open source)</td><td>Evaluation boards, oscilloscopes and logic analysers for post-silicon validation; automatic test equipment (ATE) in production</td><td>Digital logic, CMOS basics, computer architecture, setup and hold timing</td><td>Microarchitecture, clock-domain crossing, low-power design, formal verification, timing closure</td><td>RTL, testbenches, coverage reports, netlists, GDSII layout for the foundry</td><td>An RTL block or small RISC-V core with a UVM or cocotb testbench, coverage numbers, and a run on an FPGA board</td></tr>
+<tr><td class="rh">L1–L2 FPGA</td><td>FPGA / programmable-logic design</td><td>FPGA design engineer, FPGA verification engineer, digital design engineer</td><td>Implement custom digital hardware inside FPGAs on product boards, and meet its timing</td><td>VHDL, Verilog, SystemVerilog, Tcl; Python (cocotb); C/C++ for HLS and for software on FPGA SoCs</td><td>AXI, high-speed serial links (PCIe, Ethernet, JESD204 for data converters), DSP pipelines, video interfaces</td><td>AMD Vivado and Vitis, Altera Quartus Prime, Lattice Radiant, Microchip Libero; Questa, GHDL, Verilator</td><td>Embedded logic analysers (ILA, SignalTap), oscilloscopes, high-speed scopes for serial links</td><td>Digital design, timing constraints, FPGA architecture (LUTs, block RAM, DSP slices, clocking)</td><td>Timing closure at high clock rates, multi-clock designs, HLS, partial reconfiguration</td><td>Bitstreams, constraint files, IP cores, register maps for software, test reports</td><td>A working design on a board: for example ADC capture, filtering and DMA into Linux on a Zynq</td></tr>
+<tr><td class="rh">L2 Board</td><td>Electronics hardware (board-level) engineering</td><td>Hardware design engineer, electronics engineer, PCB layout (CAD) engineer, power electronics engineer, SI/PI engineer, hardware validation engineer</td><td>Design the board: choose components, draw schematics, route the PCB, bring it up and get it certified</td><td>Little programming: Python for test automation, simple C test firmware</td><td>Power conversion, DDR routing, USB, Ethernet, MIPI, RS-485 and CAN physical layers, EMC standards (IEC 61000-4 series, CISPR)</td><td>Altium Designer, KiCad, Cadence OrCAD and Allegro, Siemens Xpedition and PADS; LTspice; HyperLynx or SIwave for signal integrity</td><td>Multimeter, oscilloscope, bench supply, electronic load, spectrum analyser, thermal camera, rework station</td><td>Circuit theory, analog and digital electronics, power supplies, datasheet reading</td><td>High-speed design, signal and power integrity (SI/PI) simulation, EMC design, safety isolation, design for manufacture</td><td>Schematics, PCB layout, Gerber or ODB++ files, bill of materials, bring-up and validation reports</td><td>A board you designed, had made and brought up, with measured power rails and a written bring-up report</td></tr>
+<tr><td class="rh">L3–L7 MCU firmware</td><td>Embedded firmware engineering</td><td>Embedded firmware engineer, embedded software engineer, firmware developer</td><td>Make the microcontroller do the product's job reliably: drivers, interrupts, RTOS tasks, protocols, low power, updates</td><td>C (main), C++, reading assembly, Python for tools; Rust growing</td><td>GPIO, timers, ADC, DMA, UART, SPI, I2C, CAN, USB; FreeRTOS, Zephyr; MCUboot</td><td>GCC or Clang for Arm, CMake, VS Code or vendor IDEs, vendor SDKs (STM32Cube, MCUXpresso, nRF Connect SDK, ESP-IDF), GDB with OpenOCD, Unity or Ceedling</td><td>Debug probes (ST-LINK, J-Link, CMSIS-DAP), logic analyser, oscilloscope, multimeter, power profiler</td><td>C and memory layout, computer architecture, interrupts, concurrency, reading datasheets and schematics</td><td>Low-power design, real-time analysis, boot loaders and secure update, MISRA C, safety standards</td><td>Firmware images, drivers, unit tests, release notes, design documents</td><td>Register-level drivers without a HAL; an interrupt- and DMA-driven UART; an RTOS project with a boot loader and signed updates; all public, with tests</td></tr>
+<tr><td class="rh">L3 Boot</td><td>Boot firmware and platform security</td><td>Boot loader engineer, boot or platform firmware engineer, secure boot engineer; often inside BSP or firmware teams</td><td>Take the chip from reset to a verified OS or application, and make updates and recovery safe</td><td>C; assembly (AArch64, Arm Thumb); Python for signing tools; shell</td><td>Boot ROM modes, eMMC, QSPI and NAND boot, DDR initialisation, TF-A, OP-TEE, U-Boot, MCUboot, UEFI, Arm TrustZone, image signing</td><td>U-Boot, TF-A, MCUboot, vendor boot tools (NXP uuu, STM32CubeProgrammer), QEMU, signing tools (imgtool, OpenSSL)</td><td>JTAG debuggers (Lauterbach TRACE32, J-Link), serial console, oscilloscope for power and reset timing</td><td>Processor reset and exception levels, memory initialisation, linker scripts, storage devices</td><td>Chain of trust, key provisioning in the factory, anti-rollback, A/B update and recovery design</td><td>Boot images, secure-boot configuration, provisioning scripts, recovery procedures</td><td>U-Boot ported to a board; an MCU using MCUboot with signed images, image swap and a tested rollback</td></tr>
+<tr><td class="rh">L3–L4 Linux BSP</td><td>Embedded Linux BSP / platform engineering</td><td>BSP engineer, embedded Linux engineer, Linux platform engineer, system integration engineer</td><td>Make Linux boot and run well on a specific board, and keep it maintained for years</td><td>C, shell, Python (BitBake recipes), Make and Kconfig, device tree source</td><td>U-Boot, TF-A, Linux kernel, device tree, Yocto or Buildroot, systemd, RAUC or SWUpdate</td><td>Yocto (BitBake, devtool), Buildroot, git, kernel configuration tools, dtc, QEMU, LAVA or labgrid board farms</td><td>Serial console, JTAG, logic analyser, oscilloscope</td><td>Linux architecture, the boot chain, cross-compilation, device tree, file systems</td><td>Vendor BSP and kernel upgrades, power management, boot-time and security hardening, upstreaming</td><td>A board support package: boot loader, kernel, device tree, image recipes, update setup, documentation</td><td>Your own Yocto layer for a board, with a custom device tree, a working A/B update and a written bring-up log</td></tr>
+<tr><td class="rh">L4 Linux kernel and drivers</td><td>Linux kernel and device driver development</td><td>Linux kernel developer, device driver developer, kernel engineer</td><td>Write and maintain kernel code: drivers for specific hardware, SoC and subsystem support, fixes, upstream patches</td><td>C (kernel style); Rust, no longer experimental in the kernel since December 2025 <a class="cite" href="#s1">[1]</a>; assembly for architecture code</td><td>Driver model; platform, I2C, SPI, USB and PCI buses; IIO, GPIO, input, networking, DRM, V4L2 and ALSA subsystems; DMA API; interrupts</td><td>Kernel build system, git, checkpatch, b4 and git send-email, ftrace, perf, eBPF, KASAN and lockdep, QEMU, kgdb</td><td>Logic analyser, oscilloscope, JTAG, protocol analysers</td><td>OS internals, concurrency, the C memory model, kernel APIs, reading hardware datasheets</td><td>Locking and memory ordering, performance work, subsystem design, maintainership</td><td>Drivers and patches, ideally merged upstream; device tree bindings; kernel configurations</td><td>A driver for a real sensor with a device tree binding, and at least one patch accepted upstream</td></tr>
+<tr><td class="rh">L4 RTOS</td><td>RTOS engineering</td><td>RTOS developer, firmware engineer (RTOS); RTOS kernel engineer at RTOS vendors (rare)</td><td>Design task structure and timing on an RTOS; at RTOS vendors, build the kernel and port it to new chips</td><td>C; assembly for context switching; C++</td><td>Scheduling, inter-task communication, memory protection unit, tickless idle, multicore (SMP and AMP)</td><td>FreeRTOS, Zephyr (west, Kconfig, devicetree), Eclipse ThreadX, NuttX; SEGGER SystemView, Percepio Tracealyzer</td><td>Debug probes with trace, oscilloscope for timing via GPIO toggles</td><td>Scheduling theory, synchronisation, interrupts, the Cortex-M exception model</td><td>Response-time analysis, kernel ports, safety certification (IEC 61508)</td><td>RTOS ports, kernel features, timing analyses, configuration guidelines</td><td>A minimal preemptive scheduler for Cortex-M; measured interrupt latency and jitter on a real RTOS</td></tr>
+<tr><td class="rh">L5 Linux system</td><td>Embedded Linux system software</td><td>Linux system engineer, platform software engineer, embedded Linux developer</td><td>Build the user-space foundation: init and services, inter-process communication (IPC), networking, logging, updates, hardening</td><td>C, C++, shell, Python</td><td>systemd or BusyBox init, udev, D-Bus, NetworkManager or systemd-networkd, journald, SELinux or AppArmor; containers on some devices</td><td>Yocto or Buildroot, systemd tools, strace, perf, Valgrind</td><td>Serial console, network tap</td><td>POSIX APIs, processes, file systems, permissions, networking</td><td>Boot-time tuning, read-only root file systems, security hardening, update and rollback design</td><td>System images, service units, configuration, hardening reports</td><td>A read-only-root image with systemd services, a watchdog, persistent logging and a tested update rollback</td></tr>
+<tr><td class="rh">L6 Middleware</td><td>Middleware, protocols and connectivity</td><td>Middleware developer, protocol stack developer, connectivity engineer, IoT engineer</td><td>Implement and integrate communication stacks and shared infrastructure correctly, efficiently and securely</td><td>C, C++, Python; sometimes Rust, Go or Java</td><td>TCP/IP, UDP, TLS, MQTT, HTTP and WebSocket, CoAP, Modbus, CAN, CANopen and J1939, Bluetooth LE, OPC UA; domain protocols such as OCPP (EV charging), IEC 61850 (substations), DLMS/COSEM (meters)</td><td>Wireshark and custom dissectors, protocol simulators, fuzzers, conformance test suites, tcpdump, socat</td><td>CAN and RS-485 adapters, Bluetooth sniffers, network taps</td><td>Networking, state machines, parsing and serialisation, concurrency</td><td>Reading standards precisely, conformance and interoperability testing, performance, security</td><td>Protocol libraries, gateways, conformance results, interface specifications</td><td>A Modbus RTU/TCP stack written from the specification with tests and fuzzing, or an MQTT client with TLS, reconnect and an offline queue</td></tr>
+<tr><td class="rh">L7 Application</td><td>Embedded application development</td><td>Embedded application developer, embedded Linux application developer, HMI developer; on MCUs, the firmware engineer</td><td>Implement the product's features: control logic, user interface, data handling, cloud features</td><td>C++, C, Python, QML or JavaScript for UIs, Rust</td><td>POSIX and Linux APIs, Qt or LVGL, SQLite, JSON and protobuf, REST and MQTT</td><td>CMake, GDB and gdbserver, Valgrind, sanitizers, GoogleTest, Qt Creator, Docker for reproducible builds</td><td>Target boards, serial console, sometimes CAN or Modbus tools</td><td>Programming, data structures, object-oriented design, multithreading, Linux system programming</td><td>Software architecture, performance on constrained targets, robustness (watchdogs, recovery)</td><td>Application binaries and packages, UI, tests, user documentation</td><td>A complete device application, from sensor to logic to UI to server, packaged as a service with tests</td></tr>
+<tr><td class="rh">X1 Architecture</td><td>Embedded systems architecture</td><td>Embedded system architect, systems engineer, principal engineer, technical lead</td><td>Turn product requirements into a buildable architecture and own the technical trade-offs</td><td>Reads every language in the stack; SysML or UML for models</td><td>Every layer's technologies, at decision depth</td><td>Requirements tools (Polarion, Jama, DOORS Next), modelling tools (Enterprise Architect, Cameo), diagramming</td><td>Evaluation kits for prototypes, power analysers for budgets</td><td>Deep expertise in at least one layer, working knowledge of all</td><td>Trade-off analysis, reliability analysis (FMEA), safety and security architecture, cost engineering</td><td>Architecture documents, interface specifications, decision records, budgets, risk analyses</td><td>Not an entry role. Evidence is shipped products and written decisions that compare alternatives</td></tr>
+<tr><td class="rh">X2 Test</td><td>Verification, validation and test</td><td>Embedded test engineer, validation engineer, test automation engineer, HIL engineer, system integration engineer</td><td>Prove the product meets its requirements, and keep it proven on every change</td><td>Python (main), C, shell, Robot Framework; LabVIEW and TestStand in some industries</td><td>Test levels, HIL and software-in-the-loop (SIL), requirements traceability, CI, instrument control over SCPI</td><td>pytest, Robot Framework, Jenkins or GitLab CI, LAVA or labgrid, Vector CANoe, TestRail or Xray, PyVISA</td><td>Programmable power supplies, relay and I/O cards, oscilloscopes, CAN tools, climate chambers</td><td>Test design techniques, the product domain, basic electronics, scripting</td><td>Test architecture, HIL design, fault injection, reliability statistics, certification testing</td><td>Test plans, automated suites, HIL rigs, defect and test reports</td><td>An automated bench where Python drives the power, inputs and serial log of a board, run by CI on every firmware build</td></tr>
+<tr><td class="rh">X3 Security</td><td>Embedded product security</td><td>Embedded security engineer, product security engineer</td><td>Protect devices across their life: secure boot, keys, signed updates, hardening, vulnerability handling</td><td>C, Python, shell; reading assembly</td><td>TrustZone, TF-M and PSA Certified, OP-TEE, TPM and secure elements, TLS and PKI, SBOM formats (SPDX, CycloneDX), IEC 62443, EU Cyber Resilience Act</td><td>Threat-modelling tools, fuzzers (AFL++, libFuzzer), static analysers, SBOM and CVE scanners</td><td>JTAG (for attack and defence); fault-injection and side-channel kits in specialised labs</td><td>Cryptography basics, OS security, networking, secure coding</td><td>Hardware attacks, secure provisioning in the factory, regulatory compliance</td><td>Threat models, security architecture, SBOMs, penetration-test findings, vulnerability reports</td><td>A device with secure boot, signed OTA updates and an SBOM, plus a written threat model</td></tr>
+</tbody></table></div>
+
+<h3>Where each role actually works</h3>
+<p class="small">Filled cells show each role's main layers <span class="key" style="background:var(--hm2)"></span>main <span class="key" style="background:var(--hm1)"></span>regular contact <span class="key" style="box-shadow:inset 0 0 0 1px var(--rule)"></span>rare. X is the cross-cutting disciplines. This is a practitioner's estimate, and it varies by company.</p>
+<div class="scroll"><table class="hm">
+<thead><tr><th>Role</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>L7</th><th>X</th></tr></thead>
+<tbody>
+<tr><td>RTL / ASIC design</td><td class="c2"><span class="sr">main</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td></tr>
+<tr><td>FPGA engineer</td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td></tr>
+<tr><td>Hardware / PCB design</td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td></tr>
+<tr><td>Embedded firmware (MCU)</td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td></tr>
+<tr><td>Boot loader / boot firmware</td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td></tr>
+<tr><td>Embedded Linux BSP</td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td></tr>
+<tr><td>Linux kernel developer</td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td></tr>
+<tr><td>Device driver developer</td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td></tr>
+<tr><td>RTOS developer</td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td><td class="c0"><span class="sr">rare</span></td></tr>
+<tr><td>Embedded Linux application</td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td></tr>
+<tr><td>Middleware / protocols</td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td></tr>
+<tr><td>System architect</td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td></tr>
+<tr><td>Validation and test</td><td class="c0"><span class="sr">rare</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c1"><span class="sr">regular</span></td><td class="c2"><span class="sr">main</span></td></tr>
+</tbody></table></div>
+
+<div class="grid2" style="margin-top:8px">
+<div>
+<h3>A device driver engineer's week touches five layers</h3>
+<ol>
+<li>Reads the SoC reference manual for the I2C controller and the sensor's datasheet for its registers (L1).</li>
+<li>Checks the schematic: which bus, which pull-up resistors, which interrupt pin (L2).</li>
+<li>Writes the device tree node that tells the kernel the sensor exists, at which address and on which interrupt. The boot loader hands this tree to the kernel (L3 to L4).</li>
+<li>Writes the driver: probe, register access, interrupt handler, power management (L4).</li>
+<li>Designs what user space sees, such as an IIO channel in sysfs or a character device, and agrees it with the application developer (L5 to L7).</li>
+</ol>
+</div>
+<div>
+<h3>Why roles do not fit in boxes</h3>
+<ul>
+<li><b>Bugs cross layers.</b> A wrong value on the screen (L7) can come from a missing pull-up resistor (L2). Whoever owns the symptom has to follow it down.</li>
+<li><b>Interfaces need both sides.</b> You cannot write a good device tree without reading the schematic, or a good driver interface without knowing how applications will use it.</li>
+<li><b>Company size.</b> At a startup one firmware engineer covers L3 to L7, the build and the tests. A large company splits the same work across five teams.</li>
+<li><b>Titles are local.</b> "Firmware engineer" is MCU work at an appliance maker, BSP work at a Linux device maker and controller code at an SSD maker. Read the job description, not the title.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="interactions">
+<div class="wrap">
+<h2>Layers talk through contracts, and the hardest bugs live at the boundaries</h2>
+<p class="lead">Each boundary in Figure 1 has a written contract: a specification, a file or an interface that both sides must agree on. When a contract is wrong or misread, the failure usually shows up one or two layers away from its cause.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Boundary</th><th>The contract</th><th>Who owns it</th><th>What breaks when it is wrong</th></tr></thead>
+<tbody>
+<tr><td class="rh">Processor and all software</td><td>Instruction set architecture (ISA): the Arm or RISC-V specification that compilers target</td><td>Arm, RISC-V International; compiler teams</td><td>Illegal-instruction faults; wrong compiler flags, such as a missing floating-point option, causing crashes</td></tr>
+<tr><td class="rh">Chip and everything around it</td><td>Datasheet, reference manual and errata: pins, electrical limits, register maps, timing</td><td>Silicon vendor</td><td>Misconfigured clocks, damaged pins, known silicon bugs hit because nobody read the errata</td></tr>
+<tr><td class="rh">Board and platform software</td><td>Schematic, pin assignments and BOM, re-encoded as pin-mux settings, a device tree or board configuration</td><td>Hardware engineer, then BSP or firmware engineer</td><td>A peripheral that stays silent, the wrong I2C address, a pin left in the wrong mode</td></tr>
+<tr><td class="rh">Memory and the program</td><td>Memory map and linker script: where code, data, stack and heap live</td><td>Firmware or BSP engineer</td><td>Hard faults, a stack that overflows into data, a boot that dies at the first instruction</td></tr>
+<tr><td class="rh">Boot ROM and boot loader</td><td>Boot-mode pins and eFuses, image header format, signing scheme</td><td>Silicon vendor's boot specification, applied by the boot engineer</td><td>A board that will not boot; secure boot rejecting the image; a unit bricked by wrongly blown eFuses</td></tr>
+<tr><td class="rh">Boot loader and kernel</td><td>Kernel image, device tree blob and command line, placed in memory as the architecture's boot protocol requires</td><td>BSP engineer</td><td>Console output stops right after "Starting kernel ..."</td></tr>
+<tr><td class="rh">Driver and kernel</td><td>In-kernel APIs and subsystem frameworks, deliberately not stable between kernel versions</td><td>Kernel and driver developers</td><td>Drivers that break on a kernel upgrade; races and kernel oopses</td></tr>
+<tr><td class="rh">Kernel and user space</td><td>System calls, device files in <code>/dev</code>, sysfs, ioctl and netlink, kept stable by kernel policy ("don't break user space")</td><td>Kernel developers, used by application developers</td><td>Permission errors, missing device nodes, an application built against the wrong interface</td></tr>
+<tr><td class="rh">Middleware and application</td><td>Library APIs, IPC messages (D-Bus, sockets), data schemas</td><td>Middleware and application developers</td><td>Version mismatches, blocking calls in the wrong thread, unclear ownership of memory</td></tr>
+<tr><td class="rh">Device and the outside world</td><td>Protocol specifications (Modbus, CAN, MQTT, OCPP, OPC UA) and certificates</td><td>Protocol developers and the server team</td><td>Interoperability failures, timeouts, security holes</td></tr>
+</tbody></table></div>
+
+<h3>Trace 1: from power-on to a running application</h3>
+<div class="grid2">
+<div>
+<p><b>MCU product: Cortex-M, code in on-chip flash</b></p>
+<ol class="tl">
+<li><span class="when">0 ms</span><span>The supply rises; the reset supervisor holds reset low until the voltage is stable.<span class="tag">L2</span></span></li>
+<li><span class="when">Reset released</span><span>The core reads two words from the vector table: the initial stack pointer and the address of the reset handler. This behaviour is wired into the silicon.<span class="tag">L1</span></span></li>
+<li><span class="when">Microseconds</span><span>Startup code (<code>Reset_Handler</code>) copies initialised data from flash to SRAM and zeroes <code>.bss</code>; <code>SystemInit</code> sets up the clocks, PLL and flash wait states.<span class="tag">L3</span></span></li>
+<li><span class="when">main()</span><span>Peripherals are initialised, RTOS tasks are created and the scheduler starts.<span class="tag">L4</span></span></li>
+<li><span class="when">Milliseconds</span><span>Tasks run: the product is working.<span class="tag">L7</span></span></li>
+</ol>
+<p class="small">With an update boot loader such as MCUboot, a small first program at the start of flash checks the application's signature, then jumps to it.</p>
+</div>
+<div>
+<p><b>Linux product: Cortex-A SoC, code on eMMC</b></p>
+<ol class="tl">
+<li><span class="when">0 ms</span><span>The PMIC brings up the rails in order and releases reset.<span class="tag">L2</span></span></li>
+<li><span class="when">Boot ROM</span><span>Code inside the SoC, written by the vendor, reads boot pins and eFuses, loads the first image from eMMC, SD, QSPI or USB into on-chip SRAM and, with secure boot on, checks its signature.<span class="tag">L1</span></span></li>
+<li><span class="when">SPL or TF-A BL2</span><span>A small first-stage loader runs from SRAM, sets up clocks and power, then initialises and trains the DDR memory. DDR cannot be used before this step.<span class="tag">L3</span></span></li>
+<li><span class="when">TF-A BL31, OP-TEE</span><span>The secure monitor and, optionally, a trusted OS start in Arm TrustZone.<span class="tag">L3</span></span></li>
+<li><span class="when">U-Boot</span><span>Loads the kernel image, device tree blob and optional initramfs into DDR, and passes the command line (<code>bootargs</code>).<span class="tag">L3</span></span></li>
+<li><span class="when">Kernel</span><span>Enables the MMU, parses the device tree, probes drivers and mounts the root file system.<span class="tag">L4</span></span></li>
+<li><span class="when">init (PID 1)</span><span>systemd or BusyBox init starts the services in order.<span class="tag">L5</span></span></li>
+<li><span class="when">Seconds</span><span>Middleware and application services start and the device is ready. Untuned systems take several seconds or more; tuned ones reach about one second.<span class="tag">L6 to L7</span></span></li>
+</ol>
+</div>
+</div>
+<p class="small">Why so many stages? At reset only the small on-chip SRAM works, and a Linux system is far too large for it. Each stage is small enough to run where it is, and it brings up the hardware the next stage needs. The boot chapter will take every step apart.</p>
+
+<div class="grid2">
+<div>
+<h3>Trace 2: a command travelling down</h3>
+<ol class="tl">
+<li><span class="when">L7</span><span>The operator taps "Start pump"; the Qt application's handler runs.</span></li>
+<li><span class="when">L6 to L5</span><span>The application asks the I/O service, over D-Bus, to switch output 3 on.</span></li>
+<li><span class="when">L5</span><span>The I/O service calls libgpiod, which makes an <code>ioctl</code> system call on <code>/dev/gpiochip2</code>.</span></li>
+<li><span class="when">L4</span><span>The kernel's GPIO subsystem calls the SoC's GPIO driver.</span></li>
+<li><span class="when">L4 to L1</span><span>The driver sets a bit in the GPIO data register: one store to a memory-mapped address.</span></li>
+<li><span class="when">L1 to L2</span><span>The pin goes high, a transistor energises the relay coil and the relay closes the pump contactor.</span></li>
+<li><span class="when">Back up</span><span>A digital input reads the contactor's auxiliary contact, so software can confirm the pump really started.</span></li>
+</ol>
+</div>
+<div>
+<h3>Trace 3: a measurement travelling up</h3>
+<ol class="tl">
+<li><span class="when">L2</span><span>A 4–20 mA pressure transmitter's current flows through a precision shunt resistor and a filter into an SPI ADC.</span></li>
+<li><span class="when">L1</span><span>The SoC's SPI controller clocks the samples in; DMA moves them to memory and an interrupt signals a full buffer.</span></li>
+<li><span class="when">L4</span><span>The ADC driver, in the kernel's IIO (Industrial I/O) subsystem, delivers timestamped samples.</span></li>
+<li><span class="when">L5</span><span>Samples appear under <code>/sys/bus/iio/devices</code> or as a character device.</span></li>
+<li><span class="when">L7</span><span>The application converts milliamps to bar, checks alarm limits and logs to SQLite.</span></li>
+<li><span class="when">L6</span><span>The MQTT client publishes over TLS; if the link is down, it queues the data until it returns.</span></li>
+</ol>
+</div>
+</div>
+
+<h3>Thinking like an engineer: "Modbus RTU polls fail about once in fifty"</h3>
+<p>A real cross-layer fault. Each layer has a plausible cause, and each cause has a different instrument that confirms or rules it out.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Layer</th><th>Possible cause</th><th>How to confirm it</th></tr></thead>
+<tbody>
+<tr><td class="rh">L2 Board</td><td>Missing termination or bias resistors on the RS-485 pair, ground offset between devices, noise from motor cables</td><td>Oscilloscope on the A and B lines: idle levels, edge shape, noise during motor starts</td></tr>
+<tr><td class="rh">L1 and L4</td><td>The transceiver's driver-enable signal switches too early or too late and clips the first or last byte</td><td>Logic analyser on TX, RX and driver-enable; check the kernel's RS-485 delay settings in the device tree</td></tr>
+<tr><td class="rh">L4 Kernel</td><td>UART receive overruns because interrupts are handled late</td><td>Overrun counters in <code>/proc/tty/driver</code>; ftrace on interrupt latency</td></tr>
+<tr><td class="rh">L5 System</td><td>The polling process is not scheduled in time under load</td><td>Measure with cyclictest; try real-time priority or PREEMPT_RT</td></tr>
+<tr><td class="rh">L6 Protocol</td><td>The 3.5-character silent interval between frames is not respected; timeouts are too short; CRC errors</td><td>Log raw frames with timestamps; compare against a Modbus test tool</td></tr>
+<tr><td class="rh">L7 Application</td><td>Polling faster than the slave can answer, or two threads sharing the port</td><td>Timestamped application logs; give the port a single owner</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px"><b>The method matters more than the answer.</b> Measure at the wire first, because the wire does not lie. Then split the path in half and find which side the fault is on, change one thing at a time, and write every observation down. This works at every layer and in every role.</p>
+</div>
+</section>
+
+<section class="band alt" id="tools">
+<div class="wrap">
+<h2>Tools change every few years; the problems they solve do not</h2>
+<p class="lead">Learn each tool as the answer to a question. "What is the CPU doing?" is a debugger. "What is actually on the wire?" is a logic analyser or an oscilloscope. "What changed?" is Git. When a tool is replaced, the question remains, and you will learn the replacement in days.</p>
+<div class="grid3">
+<div class="card"><h3>Every embedded engineer</h3><ul>
+<li>Git and a code-review workflow</li>
+<li>A C toolchain (GCC or Clang) and binutils: <code>objdump</code>, <code>readelf</code>, <code>nm</code>, <code>size</code></li>
+<li>Make and CMake</li>
+<li>GDB with a debug probe (SWD or JTAG) through OpenOCD or a vendor GDB server</li>
+<li>A serial terminal (picocom, minicom, PuTTY, Tera Term)</li>
+<li>The Linux shell and Bash</li>
+<li>VS Code or a vendor IDE</li>
+<li>Multimeter, logic analyser, oscilloscope basics</li>
+<li>Wireshark</li>
+<li>Compiler warnings plus one static analyser (clang-tidy or cppcheck)</li>
+<li>Datasheets, reference manuals and errata sheets</li>
+</ul></div>
+<div class="card"><h3>Your specialisation</h3><ul>
+<li><b>MCU firmware:</b> a vendor SDK, FreeRTOS or Zephyr, a power profiler, Unity or Ceedling</li>
+<li><b>BSP and kernel:</b> Yocto or Buildroot, U-Boot, <code>dtc</code>, ftrace, perf, QEMU</li>
+<li><b>Linux applications:</b> Qt, sanitizers, Valgrind, GoogleTest, strace</li>
+<li><b>Hardware:</b> Altium or KiCad, LTspice, signal-integrity tools, a spectrum analyser</li>
+<li><b>RTL and FPGA:</b> a simulator, Vivado or Quartus, cocotb, Verilator</li>
+<li><b>Test:</b> pytest, Robot Framework, LAVA or labgrid, PyVISA</li>
+</ul></div>
+<div class="card"><h3>Advanced and industry-specific</h3><ul>
+<li>Lauterbach TRACE32 for multicore trace and SoC bring-up</li>
+<li>AUTOSAR toolchains (Vector DaVinci, EB tresos) and Vector CANoe in automotive</li>
+<li>MATLAB/Simulink with Embedded Coder for model-based design</li>
+<li>Safety-certified operating systems: QNX OS for Safety, SAFERTOS, VxWorks Cert, PikeOS, INTEGRITY</li>
+<li>MISRA checkers: Helix QAC, PC-lint Plus, Polyspace, Coverity</li>
+<li>Hypervisors: Xen, Jailhouse, QNX Hypervisor</li>
+<li>HIL systems from dSPACE, NI and Vector; chip-design suites from Synopsys, Cadence and Siemens</li>
+</ul></div>
+</div>
+
+<h3>Tools grouped by the problem they solve</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Purpose</th><th>Modern default</th><th>Alternatives and older options</th><th>Who uses it</th></tr></thead>
+<tbody>
+<tr><td class="rh">Architecture and simulation</td><td>QEMU (emulates whole boards), Renode (multi-device embedded simulation)</td><td>gem5, Spike (RISC-V reference simulator), Arm Fixed Virtual Platforms</td><td>Architects, BSP and test engineers, CI pipelines</td></tr>
+<tr><td class="rh">RTL and FPGA</td><td>AMD Vivado, Altera Quartus Prime, Lattice Radiant; simulators Questa, VCS, Xcelium; Verilator; cocotb</td><td>Icarus Verilog, GHDL, Yosys with nextpnr (open flows), SymbiYosys (formal)</td><td>RTL, verification and FPGA engineers</td></tr>
+<tr><td class="rh">Schematic and PCB</td><td>Altium Designer (owned by Renesas since August 2024 <a class="cite" href="#s10">[10]</a>), KiCad 10 (March 2026 <a class="cite" href="#s9">[9]</a>), Cadence OrCAD X and Allegro X</td><td>Siemens Xpedition and PADS</td><td>Hardware and PCB layout engineers</td></tr>
+<tr><td class="rh">Circuit and signal simulation</td><td>LTspice, TINA-TI, ngspice</td><td>Siemens HyperLynx, Ansys SIwave, Cadence Sigrity for signal and power integrity</td><td>Hardware and SI/PI engineers</td></tr>
+<tr><td class="rh">Hardware debugging</td><td>Multimeter, oscilloscope, logic analyser (Saleae, or sigrok with PulseView), bench supply</td><td>Protocol analysers (Total Phase), CAN interfaces (PEAK, Kvaser, Vector), power profilers (Nordic PPK2, Joulescope, Otii), spectrum analysers</td><td>Everyone near the hardware</td></tr>
+<tr><td class="rh">Firmware development</td><td>VS Code with vendor extensions <a class="cite" href="#s11">[11]</a>; vendor SDKs and configurators (STM32Cube, MCUXpresso, nRF Connect SDK, ESP-IDF, TI SysConfig); CMSIS</td><td>Eclipse-based vendor IDEs, Keil MDK, IAR Embedded Workbench, SEGGER Embedded Studio, CLion; PlatformIO for prototypes</td><td>Firmware engineers</td></tr>
+<tr><td class="rh">RTOS</td><td>FreeRTOS, Zephyr</td><td>Eclipse ThreadX (MIT-licensed since 2024 <a class="cite" href="#s13">[13]</a>), NuttX, RT-Thread; commercial QNX, VxWorks, INTEGRITY, SAFERTOS</td><td>Firmware and RTOS engineers</td></tr>
+<tr><td class="rh">Cross-compilation</td><td>Arm GNU Toolchain (<code>arm-none-eabi</code>, <code>aarch64-none-linux-gnu</code>), LLVM/Clang, toolchains generated by Yocto or Buildroot</td><td>crosstool-NG, IAR and Arm Compiler 6, the Zephyr SDK, Rust targets through rustup</td><td>All software roles</td></tr>
+<tr><td class="rh">Boot loaders</td><td>U-Boot, TF-A, OP-TEE, MCUboot</td><td>barebox, UEFI with EDK II (Arm SystemReady), TF-M on Cortex-M; vendor tools such as NXP uuu and STM32CubeProgrammer</td><td>Boot, BSP and security engineers</td></tr>
+<tr><td class="rh">Kernel development</td><td>Kernel tree with Kconfig, git, b4, checkpatch, ftrace and trace-cmd, perf, eBPF with bpftrace</td><td>kgdb, crash and kdump, sparse, smatch, Coccinelle, KUnit and kselftest, KernelCI</td><td>Kernel and driver developers</td></tr>
+<tr><td class="rh">Device driver work</td><td><code>dtc</code> with dt-schema checks, i2c-tools, libgpiod, spidev, evtest, v4l2-ctl, ethtool</td><td><code>devmem</code> for raw register access (with care); logic analyser and scope on the bus</td><td>Driver and BSP engineers</td></tr>
+<tr><td class="rh">Embedded Linux builds</td><td>Yocto Project (6.0 "Wrynose" is the current LTS, supported until April 2030 <a class="cite" href="#s3">[3]</a>), Buildroot</td><td>Debian-based builders (Isar, ELBE, debos), Ubuntu Core, OpenWrt for networking, Android AOSP, vendor distributions</td><td>BSP and system engineers</td></tr>
+<tr><td class="rh">Build systems</td><td>CMake with Ninja, Make, Kconfig, BitBake, west (Zephyr)</td><td>Meson, Bazel in large organisations, SCons; Conan or vcpkg for C/C++ packages</td><td>Everyone</td></tr>
+<tr><td class="rh">Version control and review</td><td>Git with GitHub, GitLab or Bitbucket; Gerrit on large projects</td><td>repo and west for multi-repository trees, git-lfs for binaries; Subversion and Perforce in older shops</td><td>Everyone</td></tr>
+<tr><td class="rh">Static analysis</td><td>Compiler warnings, clang-tidy, cppcheck, CodeQL</td><td>MISRA C checkers (Helix QAC, PC-lint Plus, Polyspace, Coverity, Parasoft, LDRA); sparse and smatch for the kernel</td><td>Everyone; required in safety work</td></tr>
+<tr><td class="rh">Debugging and profiling</td><td>GDB with OpenOCD, pyOCD or probe-rs; SEGGER J-Link, Ozone and RTT; gdbserver; strace, perf, Valgrind, sanitizers (ASan, UBSan, TSan)</td><td>Lauterbach TRACE32, Arm Development Studio, Percepio Tracealyzer, SEGGER SystemView, heaptrack, LTTng</td><td>Everyone; trace tools in automotive and SoC bring-up</td></tr>
+<tr><td class="rh">Automated testing</td><td>Unity, CMock and Ceedling, GoogleTest, pytest, Zephyr Twister, Robot Framework</td><td>CppUTest, LAVA, labgrid, Renode-based tests, gcov and lcov for coverage; HIL systems from NI, dSPACE and Vector</td><td>Developers and test engineers</td></tr>
+<tr><td class="rh">CI/CD</td><td>GitLab CI, GitHub Actions, Jenkins; Docker containers for reproducible toolchains</td><td>Buildkite, Azure DevOps, TeamCity; artifact stores (Artifactory, Nexus); device farms</td><td>Build engineers and all developers</td></tr>
+<tr><td class="rh">Security</td><td>Vendor secure boot (NXP HAB and AHAB, TI K3, STM32), TF-M and PSA Certified, OP-TEE, TPM 2.0 and secure elements, OpenSSL, mbedTLS, wolfSSL, SBOM generation (SPDX, CycloneDX), CVE tracking</td><td>Fuzzers (AFL++, libFuzzer), threat modelling (STRIDE), Dependency-Track, Trivy; standards IEC 62443 and ETSI EN 303 645</td><td>Security, BSP and firmware engineers</td></tr>
+<tr><td class="rh">OTA updates</td><td>Linux: RAUC, SWUpdate, Mender, OSTree. MCU: MCUboot dual-slot updates. Servers: Eclipse hawkBit, Mender</td><td>Memfault (MCU monitoring and OTA), Uptane with Aktualizr (automotive), Android A/B updates</td><td>BSP, firmware and server engineers</td></tr>
+<tr><td class="rh">Documentation</td><td>Markdown or reStructuredText with Sphinx or MkDocs, Doxygen for APIs, PlantUML, Mermaid or draw.io for diagrams</td><td>Requirements tools (Polarion, Jama, DOORS Next, codebeamer); Confluence wikis</td><td>Everyone; architects own the structure</td></tr>
+</tbody></table></div>
+
+<h3>What is changing in 2025 and 2026</h3>
+<p class="small">These are trends, dated and sourced. The fundamentals in the rest of this page do not depend on them.</p>
+<div class="grid2">
+<div class="card"><b>C and C++ still dominate; Rust is growing at the edges.</b> In JetBrains' 2025 embedded survey of about 2,300 professionals and hobbyists, professionals most often used C++ (37%) and C (33%) <a class="cite" href="#s14">[14]</a>. Perforce's 2026 automotive report has C slightly ahead of C++ in that industry <a class="cite" href="#s15">[15]</a>. Linux kernel maintainers declared Rust no longer experimental in December 2025, though many subsystems still lack Rust bindings <a class="cite" href="#s1">[1]</a> <a class="cite" href="#s2">[2]</a>.</div>
+<div class="card"><b>Linux and FreeRTOS are the common targets; Zephyr is rising.</b> In the same survey, 58% worked with Linux-based embedded systems, 21% with bare metal and 18% with FreeRTOS; among RTOS users, 82% used FreeRTOS and 14% Zephyr <a class="cite" href="#s14">[14]</a>. The sample includes hobbyists, so treat the shares as indicative. Zephyr releases about every six months (4.4 in April 2026) <a class="cite" href="#s5">[5]</a>, and Canonical now offers Zephyr builds with up to 15 years of support <a class="cite" href="#s6">[6]</a>.</div>
+<div class="card"><b>Long-term support matters because products live 10 to 20 years.</b> Yocto 6.0 "Wrynose", released in May 2026 as a long-term support release, is supported until April 2030 and ships the Linux 6.18 LTS kernel <a class="cite" href="#s3">[3]</a> <a class="cite" href="#s4">[4]</a>. Linux 6.12 and 6.18 are current longterm kernels <a class="cite" href="#s18">[18]</a>.</div>
+<div class="card"><b>Security is now law.</b> Under the EU Cyber Resilience Act, manufacturers must report actively exploited vulnerabilities and severe incidents from 11 September 2026; the main obligations, including secure design and security updates, apply from 11 December 2027 <a class="cite" href="#s7">[7]</a> <a class="cite" href="#s8">[8]</a>. Yocto 6.0 improved SBOM and CVE tracking with this in mind <a class="cite" href="#s3">[3]</a>.</div>
+<div class="card"><b>VS Code is becoming the common front end.</b> ST made its STM32 tooling for VS Code an official release in October 2025 <a class="cite" href="#s11">[11]</a>, and NXP, Nordic and Espressif also ship VS Code extensions. The vendor SDK is the real content; the editor matters less.</div>
+<div class="card"><b>RISC-V is moving up from microcontrollers.</b> The RVA23 profile, ratified in October 2024, defines a common baseline for 64-bit RISC-V processors that run full operating systems, and it is the baseline for Android on RISC-V <a class="cite" href="#s12">[12]</a>.</div>
+<div class="card"><b>AI accelerators are arriving in microcontrollers.</b> ST's STM32N6 pairs an 800 MHz Cortex-M55 with its own neural processing unit <a class="cite" href="#s16">[16]</a>. Running small neural networks is becoming a firmware skill.</div>
+<div class="card"><b>Open-source tools are credible for professional work.</b> KiCad 10 (March 2026) added design variants, a graphical design-rule editor and importers for Allegro and PADS <a class="cite" href="#s9">[9]</a>. Real-time Linux (PREEMPT_RT) has been in the mainline kernel since 6.12 <a class="cite" href="#s17">[17]</a>.</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="careers">
+<div class="wrap">
+<h2>Thirteen specialisations, grouped by where they sit, with the moves between them</h2>
+<p class="lead">Careers cluster in five columns, from silicon to software. Most moves happen between neighbours, architects come from every column, and validation work touches all of them.</p>
+<figure>
+<div class="scroll">
+<svg class="dg" viewBox="0 0 1000 500" role="img" aria-label="Career map. Five columns: silicon and logic, board hardware, MCU firmware, Linux platform, software and connectivity. Roles sit in their column, lines join roles that people commonly move between, an architect box sits above all columns and a validation and test band runs below all of them.">
+<text x="10" y="26" class="sm">Lines show common career moves.</text>
+<text x="10" y="44" class="sm">Higher in a column means further from the hardware.</text>
+<rect x="330" y="8" width="340" height="50" rx="8" style="fill:var(--l1)"/>
+<text x="500" y="30" text-anchor="middle" class="b" style="fill:#fff">Embedded system architect</text>
+<text x="500" y="48" text-anchor="middle" class="t13" style="fill:#fff">senior engineers arrive from any column</text>
+<line class="ln dl" x1="500" y1="58" x2="104" y2="80"/><line class="ln dl" x1="500" y1="58" x2="302" y2="80"/><line class="ln dl" x1="500" y1="58" x2="500" y2="80"/><line class="ln dl" x1="500" y1="58" x2="698" y2="80"/><line class="ln dl" x1="500" y1="58" x2="896" y2="80"/>
+<rect class="colb" x="10" y="80" width="188" height="338" rx="8"/><rect class="colb" x="208" y="80" width="188" height="338" rx="8"/><rect class="colb" x="406" y="80" width="188" height="338" rx="8"/><rect class="colb" x="604" y="80" width="188" height="338" rx="8"/><rect class="colb" x="802" y="80" width="188" height="338" rx="8"/>
+<text x="104" y="104" text-anchor="middle" class="b t13">Silicon and logic</text>
+<text x="302" y="104" text-anchor="middle" class="b t13">Board hardware</text>
+<text x="500" y="104" text-anchor="middle" class="b t13">MCU firmware</text>
+<text x="698" y="104" text-anchor="middle" class="b t13">Linux platform</text>
+<text x="896" y="104" text-anchor="middle" class="b t13">Software and connectivity</text>
+<line class="ln" x1="104" y1="244" x2="104" y2="316"/>
+<line class="ln" x1="186" y1="220" x2="220" y2="280"/>
+<line class="ln" x1="384" y1="280" x2="418" y2="320"/>
+<line class="ln" x1="500" y1="224" x2="500" y2="296"/>
+<line class="ln" x1="582" y1="312" x2="616" y2="290"/>
+<line class="ln" x1="582" y1="330" x2="616" y2="360"/>
+<line class="ln" x1="698" y1="314" x2="698" y2="336"/>
+<line class="ln" x1="698" y1="244" x2="698" y2="266"/>
+<line class="ln" x1="698" y1="174" x2="698" y2="196"/>
+<line class="ln" x1="896" y1="214" x2="896" y2="286"/>
+<path class="ln" d="M500,344 V400 H896 V334"/>
+<text class="lab" x="888" y="368" text-anchor="end">protocol stacks</text><text class="lab" x="888" y="384" text-anchor="end">on MCUs</text>
+<rect class="bx" x="22" y="196" width="164" height="48" rx="6"/><text x="104" y="225" text-anchor="middle">FPGA engineer</text>
+<rect class="bx" x="22" y="316" width="164" height="48" rx="6"/><text x="104" y="336" text-anchor="middle">RTL / ASIC</text><text x="104" y="354" text-anchor="middle">design engineer</text>
+<rect class="bx" x="220" y="256" width="164" height="48" rx="6"/><text x="302" y="276" text-anchor="middle">Hardware / PCB</text><text x="302" y="294" text-anchor="middle">design engineer</text>
+<rect class="bx" x="418" y="176" width="164" height="48" rx="6"/><text x="500" y="205" text-anchor="middle">RTOS developer</text>
+<rect class="bx" x="418" y="296" width="164" height="48" rx="6"/><text x="500" y="316" text-anchor="middle">Embedded</text><text x="500" y="334" text-anchor="middle">firmware engineer</text>
+<rect class="bx" x="616" y="126" width="164" height="48" rx="6"/><text x="698" y="146" text-anchor="middle">Linux kernel</text><text x="698" y="164" text-anchor="middle">developer</text>
+<rect class="bx" x="616" y="196" width="164" height="48" rx="6"/><text x="698" y="216" text-anchor="middle">Device driver</text><text x="698" y="234" text-anchor="middle">developer</text>
+<rect class="bx" x="616" y="266" width="164" height="48" rx="6"/><text x="698" y="286" text-anchor="middle">Embedded Linux</text><text x="698" y="304" text-anchor="middle">BSP developer</text>
+<rect class="bx" x="616" y="336" width="164" height="48" rx="6"/><text x="698" y="356" text-anchor="middle">Boot loader</text><text x="698" y="374" text-anchor="middle">developer</text>
+<rect class="bx" x="814" y="166" width="164" height="48" rx="6"/><text x="896" y="186" text-anchor="middle">Embedded Linux</text><text x="896" y="204" text-anchor="middle">app developer</text>
+<rect class="bx" x="814" y="286" width="164" height="48" rx="6"/><text x="896" y="306" text-anchor="middle">Middleware and</text><text x="896" y="324" text-anchor="middle">protocol developer</text>
+<line class="ln dl" x1="104" y1="418" x2="104" y2="436"/><line class="ln dl" x1="302" y1="418" x2="302" y2="436"/><line class="ln dl" x1="500" y1="418" x2="500" y2="436"/><line class="ln dl" x1="698" y1="418" x2="698" y2="436"/><line class="ln dl" x1="896" y1="418" x2="896" y2="436"/>
+<rect x="10" y="436" width="980" height="56" rx="8" style="fill:var(--l2)"/>
+<text x="500" y="459" text-anchor="middle" class="b" style="fill:#fff">Validation and test engineer</text>
+<text x="500" y="479" text-anchor="middle" class="t13" style="fill:#fff">works across every column: a common way in, and a strong route to architect</text>
+</svg>
+</div>
+<figcaption><b>Figure 4. The career map.</b> Solid lines are moves people commonly make between neighbouring roles. Dashed lines show that architects come from every column and that validation work touches every column. The detailed cards below cover what each path takes.</figcaption>
+</figure>
+
+<h3>The thirteen paths side by side</h3>
+<p class="small">"Hardware contact" is a practitioner's estimate of how much of the job happens at the bench with instruments; it varies by company.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Path</th><th>Layers</th><th>Main language</th><th>Hardware contact</th><th>Typical employers</th><th>Usual way in</th></tr></thead>
+<tbody>
+<tr><td class="rh">RTL / ASIC design</td><td>L1</td><td>SystemVerilog</td><td>Indirect: you design the chip itself</td><td>Chip vendors, IP companies, design-service firms</td><td>Electronics degree, often a master's in VLSI; internships</td></tr>
+<tr><td class="rh">FPGA</td><td>L1–L2</td><td>VHDL or Verilog</td><td>High</td><td>Defence, aerospace, telecom, test and measurement, video, medical imaging, trading</td><td>Electronics degree plus FPGA projects</td></tr>
+<tr><td class="rh">Hardware / PCB design</td><td>L2</td><td>Little coding</td><td>Very high</td><td>Product companies, design houses, electronics manufacturers</td><td>Electronics degree plus boards you have built</td></tr>
+<tr><td class="rh">Embedded firmware</td><td>L3–L7 on MCUs</td><td>C</td><td>High</td><td>Product companies in every industry</td><td>Embedded C projects on real boards</td></tr>
+<tr><td class="rh">Boot loader</td><td>L3</td><td>C and assembly</td><td>High</td><td>Chip vendors, large device makers, security firms</td><td>Usually from a firmware or BSP role</td></tr>
+<tr><td class="rh">Embedded Linux BSP</td><td>L3–L4</td><td>C and shell</td><td>High</td><td>Device makers, module (SoM) vendors, Linux consultancies</td><td>Linux image, device tree and bring-up projects</td></tr>
+<tr><td class="rh">Linux kernel</td><td>L4</td><td>C, some Rust</td><td>Medium</td><td>Chip vendors, Linux and cloud companies, consultancies</td><td>Accepted upstream patches</td></tr>
+<tr><td class="rh">Device driver</td><td>L4</td><td>C</td><td>High</td><td>Chip vendors, device makers, consultancies</td><td>Driver projects and upstream patches</td></tr>
+<tr><td class="rh">RTOS developer</td><td>L4 on MCUs</td><td>C</td><td>High</td><td>Product companies; RTOS vendors for kernel work</td><td>A firmware role first</td></tr>
+<tr><td class="rh">Embedded Linux application</td><td>L5–L7</td><td>C++</td><td>Low to medium</td><td>Industrial, automotive, medical, energy and networking device makers</td><td>C++ and Linux system-programming projects</td></tr>
+<tr><td class="rh">Middleware / protocols</td><td>L6</td><td>C or C++</td><td>Medium</td><td>Industrial, automotive, energy, IoT, telecom</td><td>Protocol implementations with tests</td></tr>
+<tr><td class="rh">System architect</td><td>All</td><td>Reads them all</td><td>Medium</td><td>Any product company</td><td>Ten or more years across at least two layers</td></tr>
+<tr><td class="rh">Validation and test</td><td>All (X2)</td><td>Python</td><td>Medium to high</td><td>Every product company; test and certification labs</td><td>Scripting plus product knowledge; a common entry door</td></tr>
+</tbody></table></div>
+
+<h3>Each path in detail</h3>
+<details class="cr"><summary><b>RTL / ASIC design engineer</b><span>Designs the digital logic inside chips. L1.</span></summary><dl>
+<dt>What you do</dt><dd>Write synthesisable RTL for blocks such as a DMA engine, cache controller or UART; meet power, performance and area targets; work with verification, DFT and physical design teams.</dd>
+<dt>Subjects</dt><dd>Digital logic and CMOS basics; computer architecture (pipelines, caches, coherence); static timing (setup, hold, clock skew); clock-domain crossing; low-power design; AMBA AXI, AHB and APB; synthesis.</dd>
+<dt>Languages</dt><dd>SystemVerilog and Verilog (VHDL in some regions and in defence); Tcl; Python; C for reference models.</dd>
+<dt>Hardware knowledge</dt><dd>Gate-level intuition, timing and metastability, memories and standard cells.</dd>
+<dt>Tools</dt><dd>Synopsys Design Compiler or Fusion Compiler, Cadence Genus; VCS, Xcelium or Questa; lint and CDC checkers; waveform debuggers such as Verdi; Verilator and Yosys for practice.</dd>
+<dt>Projects that prove it</dt><dd>A UART or SPI controller with an AXI-Lite interface and testbench; an asynchronous FIFO with Gray-coded pointers; a pipelined RV32I RISC-V core running on an FPGA.</dd>
+<dt>Interview topics</dt><dd>FSM design, setup and hold, metastability and synchronisers, FIFO depth calculation, blocking versus non-blocking assignments, pipelining, AXI handshakes, clock gating.</dd>
+<dt>Junior</dt><dd>Implements and modifies blocks from a specification, fixes lint and CDC issues, debugs simulations.</dd>
+<dt>Mid-level</dt><dd>Owns a block or subsystem, writes its microarchitecture document, works with physical design to close timing.</dd>
+<dt>Senior</dt><dd>Defines the microarchitecture of complex IP, makes power, performance and area trade-offs, debugs first silicon, mentors.</dd>
+</dl></details>
+<details class="cr"><summary><b>FPGA engineer</b><span>Builds custom hardware inside programmable chips on product boards. L1–L2.</span></summary><dl>
+<dt>What you do</dt><dd>Design FPGA logic for interfaces (fast ADCs, Ethernet, PCIe), signal and video processing or motor control; close timing; often write software for the processors inside FPGA SoCs.</dd>
+<dt>Subjects</dt><dd>Digital design; timing constraints; clock-domain crossing; DSP basics (filters, FFT, fixed point); high-speed I/O; AXI; high-level synthesis; processors on FPGAs.</dd>
+<dt>Languages</dt><dd>VHDL, Verilog or SystemVerilog; Tcl; Python with cocotb; C/C++ for HLS and Zynq software; MATLAB for DSP models.</dd>
+<dt>Hardware knowledge</dt><dd>FPGA architecture (LUTs, block RAM, DSP slices, PLLs), ADC and DAC interfacing, basic signal integrity.</dd>
+<dt>Tools</dt><dd>AMD Vivado and Vitis, Altera Quartus Prime, Lattice Radiant; Questa, GHDL, Verilator; embedded logic analysers (ILA, SignalTap); oscilloscopes.</dd>
+<dt>Projects that prove it</dt><dd>A VGA or HDMI display controller; SPI ADC capture into a FIFO and DMA to Linux on a Zynq board; a fixed-point FIR filter verified against a Python model.</dd>
+<dt>Interview topics</dt><dd>The RTL topics, plus timing constraints, resource trade-offs, FPGA versus ASIC, latency versus throughput.</dd>
+<dt>Junior</dt><dd>Implements modules and testbenches, fixes timing violations with guidance.</dd>
+<dt>Mid-level</dt><dd>Owns the FPGA for a board, brings it up with hardware engineers, defines the register map for software.</dd>
+<dt>Senior</dt><dd>Splits work between FPGA and CPU, leads high-speed interfaces and the verification strategy, mentors.</dd>
+</dl></details>
+<details class="cr"><summary><b>Hardware / PCB design engineer</b><span>Turns requirements into working circuit boards. L2.</span></summary><dl>
+<dt>What you do</dt><dd>Select components, design the power tree and circuits, draw schematics, guide or do the layout, bring up boards, run validation and compliance tests, manage the bill of materials.</dd>
+<dt>Subjects</dt><dd>Circuit theory; analog electronics (op-amps, filters); power electronics (LDOs, buck and boost converters); digital interfaces; signal integrity; EMC and protection (ESD, surge); PCB stack-up and impedance; safety isolation.</dd>
+<dt>Languages</dt><dd>Little programming: Python for test automation and data analysis, simple C for bring-up tests.</dd>
+<dt>Hardware knowledge</dt><dd>Everything at board level, and every datasheet on the board.</dd>
+<dt>Tools</dt><dd>Altium Designer, KiCad, Cadence OrCAD and Allegro; LTspice; SI/PI tools; multimeter, oscilloscope, electronic load, spectrum analyser, thermal camera, rework station.</dd>
+<dt>Projects that prove it</dt><dd>A 4-layer MCU board in KiCad with USB, a buck converter and sensors, fabricated and brought up, with measured ripple and a bring-up report.</dd>
+<dt>Interview topics</dt><dd>RC and RLC basics, op-amp circuits, LDO versus buck, decoupling, pull-up sizing for I2C, return paths and ground planes, ESD protection, crystal load capacitors, debugging a board that does not power on.</dd>
+<dt>Junior</dt><dd>Draws schematic sections, selects parts with guidance, runs bring-up tests, writes documentation.</dd>
+<dt>Mid-level</dt><dd>Owns a board end to end: power tree, EMC pre-compliance, design for manufacture.</dd>
+<dt>Senior</dt><dd>Leads system hardware architecture and high-speed designs (DDR4, LPDDR4, PCIe), certification strategy and cost-down; mentors.</dd>
+</dl></details>
+<details class="cr"><summary><b>Embedded firmware engineer</b><span>Makes microcontrollers do the product's job. L3–L7 on MCUs.</span></summary><dl>
+<dt>What you do</dt><dd>Write software that runs directly on MCUs, bare metal or on an RTOS: drivers, interrupt handlers, control logic, communication, low-power modes and update support. Bring up new boards with hardware engineers and debug with probes and instruments.</dd>
+<dt>Subjects</dt><dd>C in depth (pointers, volatile, memory layout, undefined behaviour); Cortex-M architecture (registers, exceptions, NVIC, memory map); peripherals; interrupts and concurrency; DMA; RTOS concepts; linker scripts and startup code; fixed-point maths; state machines.</dd>
+<dt>Languages</dt><dd>C first; C++; reading Arm Thumb assembly; Python for scripts and tests; Rust as an extra.</dd>
+<dt>Hardware knowledge</dt><dd>Schematics and datasheets, voltage levels and drive strength, pull-ups, oscilloscope and logic analyser use.</dd>
+<dt>Tools</dt><dd>Arm GCC, CMake, VS Code or vendor IDEs, debug probes, OpenOCD and GDB, vendor SDKs, FreeRTOS or Zephyr, Unity or Ceedling, static analysis.</dd>
+<dt>Projects that prove it</dt><dd>Register-level GPIO, UART and timer drivers without a HAL; an interrupt and DMA UART with a ring buffer; a FreeRTOS sensor node with queues and low power; a boot loader with a signature check and update over UART; a Modbus RTU slave.</dd>
+<dt>Interview topics</dt><dd>volatile and const, pointers, memory sections (.text, .data, .bss, stack, heap), ISR rules, race conditions and critical sections, endianness, bit manipulation, struct padding, mutex versus semaphore, priority inversion, watchdogs, UART versus SPI versus I2C, what happens before main().</dd>
+<dt>Junior</dt><dd>Implements drivers and features from a specification, fixes bugs, writes unit tests, helps with bring-up.</dd>
+<dt>Mid-level</dt><dd>Owns the firmware of a product or subsystem, designs its modules, optimises power and performance, solves field issues.</dd>
+<dt>Senior</dt><dd>Sets firmware architecture across products, influences chip choice, defines coding standards and the safety and security approach, solves the hardest cross-layer bugs, mentors.</dd>
+</dl></details>
+<details class="cr"><summary><b>Boot loader developer</b><span>Owns everything between reset and the OS. L3.</span></summary><dl>
+<dt>What you do</dt><dd>Port and develop the code that runs before the OS or application: first-stage loaders, U-Boot or MCUboot ports, DDR initialisation, secure boot, A/B update and recovery logic. At chip vendors, also the Boot ROM itself.</dd>
+<dt>Subjects</dt><dd>Processor reset and Arm exception levels (EL3 to EL0, secure and non-secure); DDR initialisation and training; storage interfaces (eMMC, SD, QSPI, NAND, UFS); image formats; linker scripts and position-independent code; cache and MMU set-up; hashes, signatures and the chain of trust; device tree; the Arm64 kernel boot protocol.</dd>
+<dt>Languages</dt><dd>C, assembly (AArch64, Arm Thumb), Python for signing scripts, shell.</dd>
+<dt>Hardware knowledge</dt><dd>Boot pins, eFuses and one-time-programmable memory, power sequencing, DDR, flash devices, JTAG.</dd>
+<dt>Tools</dt><dd>U-Boot, TF-A, OP-TEE, MCUboot, vendor boot tools, JTAG debuggers, QEMU, signing tools (imgtool, OpenSSL), Yocto or Buildroot.</dd>
+<dt>Projects that prove it</dt><dd>U-Boot ported to a BeagleBone or STM32MP1 board with your own device tree; a bare-metal AArch64 program on QEMU that prints over UART; MCUboot with ECDSA-signed images, swap update and a tested rollback.</dd>
+<dt>Interview topics</dt><dd>The whole boot sequence; Boot ROM versus SPL versus U-Boot; why SPL exists; chain of trust; anti-rollback; A/B updates; what happens when DDR initialisation fails; execute-in-place versus load-to-RAM; cache state before jumping to the kernel.</dd>
+<dt>Junior</dt><dd>Board ports and configuration changes, bring-up debugging with guidance.</dd>
+<dt>Mid-level</dt><dd>Owns a product's boot chain, enables secure boot, designs update and recovery.</dd>
+<dt>Senior</dt><dd>Platform security architecture, factory key provisioning, Boot ROM design at chip vendors, standards such as Arm SystemReady and PSA.</dd>
+<dt>Reality check</dt><dd>Rarely a stand-alone title at product companies, where it is part of BSP or firmware roles. It is a stand-alone job at chip vendors, large device makers and security firms.</dd>
+</dl></details>
+<details class="cr"><summary><b>Embedded Linux BSP developer</b><span>Makes Linux run on a specific board and keeps it running. L3–L4.</span></summary><dl>
+<dt>What you do</dt><dd>Port boot loaders, configure and patch the kernel, write the board's device tree, integrate and fix drivers, set up power management, build the image with Yocto or Buildroot, integrate the update system, and track vendor and security updates.</dd>
+<dt>Subjects</dt><dd>Linux kernel architecture; device model and device tree; the boot chain; cross-compilation; build systems; file systems (ext4, UBIFS, squashfs) and partitioning; pin control, clock and regulator frameworks; suspend and resume; Linux debugging.</dd>
+<dt>Languages</dt><dd>C, shell, Python (BitBake), Make and Kconfig, device tree syntax, reading assembly.</dd>
+<dt>Hardware knowledge</dt><dd>Schematics (to write device trees), SoC reference manuals (pin mux, clocks), PMICs, DDR, eMMC, Ethernet PHYs, displays.</dd>
+<dt>Tools</dt><dd>Yocto (BitBake, devtool), Buildroot, U-Boot, kernel configuration tools, dtc, git, JTAG, serial console, logic analyser, oscilloscope, LAVA or labgrid, QEMU.</dd>
+<dt>Projects that prove it</dt><dd>A custom Yocto image with your own layer for a BeagleBone; a device tree change that enables an I2C sensor, an SPI display and a UART; RAUC or SWUpdate A/B updates; a measured boot-time reduction; a bring-up checklist.</dd>
+<dt>Interview topics</dt><dd>Boot flow; DTS, DTSI and DTB; compatible strings and driver matching; pin control; kernel configuration; modules versus built-in drivers; Yocto layers, recipes, bbappend, machine, distro and image; debugging a kernel that does not boot (earlycon, bootargs).</dd>
+<dt>Junior</dt><dd>Device tree changes, enabling drivers, Yocto recipes, bring-up tasks.</dd>
+<dt>Mid-level</dt><dd>Owns a product's BSP; migrates to new vendor BSPs and kernel versions; boot time and power management.</dd>
+<dt>Senior</dt><dd>Platform strategy (mainline versus vendor kernel, LTS policy), security and update architecture, upstreaming, BSP reuse across products, technical relationship with chip vendors.</dd>
+</dl></details>
+<details class="cr"><summary><b>Linux kernel developer</b><span>Works on the kernel itself. L4.</span></summary><dl>
+<dt>What you do</dt><dd>Work on core subsystems (scheduler, memory management, file systems, networking), architecture support (arm64, riscv) and subsystem frameworks, and contribute upstream. In embedded companies this is mostly SoC support, drivers and upstreaming.</dd>
+<dt>Subjects</dt><dd>OS internals in depth: processes, scheduling, virtual memory, page tables, caches, locking (spinlocks, RCU, atomics, memory barriers), interrupts, softirqs and workqueues; kernel data structures; the C memory model; the upstream process of patches, mailing lists and maintainers.</dd>
+<dt>Languages</dt><dd>Kernel C with GNU extensions; assembly for architecture code; Rust, now a permanent part of the kernel <a class="cite" href="#s1">[1]</a>; shell and Python for tooling.</dd>
+<dt>Hardware knowledge</dt><dd>CPU architecture details, memory hierarchy, interrupt controllers (GIC), IOMMU, DMA.</dd>
+<dt>Tools</dt><dd>git, git send-email and b4, checkpatch, ftrace, perf, eBPF, KASAN, KCSAN, lockdep and kmemleak, QEMU, kgdb, crash and kdump, KUnit and kselftest, KernelCI.</dd>
+<dt>Projects that prove it</dt><dd>A patch merged upstream (start with documentation, staging or a small driver fix); a module with a procfs or sysfs interface; your own kernel booted on QEMU arm64; scheduling latency traced with ftrace; a kernel oops analysed to its cause.</dd>
+<dt>Interview topics</dt><dd>task_struct and threads in Linux, context switching, spinlock versus mutex, sleeping in atomic context, RCU, memory barriers, page faults, kmalloc versus vmalloc, top and bottom halves of interrupt handling, the system-call path.</dd>
+<dt>Junior</dt><dd>Bug fixes, backports and tests under a maintainer's guidance.</dd>
+<dt>Mid-level</dt><dd>Owns areas of a subsystem, performance work, a visible upstream record.</dd>
+<dt>Senior</dt><dd>Subsystem design and maintainership, cross-company collaboration.</dd>
+</dl></details>
+<details class="cr"><summary><b>Linux device driver developer</b><span>Connects specific hardware to the kernel. L4.</span></summary><dl>
+<dt>What you do</dt><dd>Write and maintain drivers for sensors, PMICs, displays, cameras, Ethernet PHYs, Wi-Fi or custom FPGA blocks; integrate them with kernel subsystems; expose user-space interfaces; handle interrupts, DMA and power management.</dd>
+<dt>Subjects</dt><dd>Device model (bus, device, driver); platform drivers; device tree bindings; kernel memory allocation, locking, workqueues, interrupts and the DMA API; subsystem frameworks (I2C, SPI, GPIO, IIO, input, net, DRM, V4L2, ALSA); character drivers and file_operations; sysfs; runtime power management; bus protocols at bit level.</dd>
+<dt>Languages</dt><dd>Kernel C; some Rust; shell and Python for tests.</dd>
+<dt>Hardware knowledge</dt><dd>Register maps and timing diagrams in datasheets, schematics, bus protocols, interrupt lines; scopes and logic analysers.</dd>
+<dt>Tools</dt><dd>Kernel build, dtc, i2c-tools, libgpiod, devmem, ftrace, dynamic debug, logic analyser, oscilloscope, JTAG.</dd>
+<dt>Projects that prove it</dt><dd>An I2C temperature-sensor driver in the IIO or hwmon subsystem with a device tree binding; a character driver with ioctl and poll; a GPIO-interrupt button driver using the input subsystem; an upstreamed fix.</dd>
+<dt>Interview topics</dt><dd>probe and remove, compatible matching, devm_ managed resources, threaded interrupts, locking in drivers, copy_to_user and copy_from_user, coherent versus streaming DMA, sysfs attributes, the ways user space can talk to a driver.</dd>
+<dt>Junior</dt><dd>Enables and modifies existing drivers, device tree changes, bug fixes.</dd>
+<dt>Mid-level</dt><dd>Writes new drivers, adds power management, submits upstream.</dd>
+<dt>Senior</dt><dd>Complex drivers (GPU, camera pipelines, networking), subsystem-level design, maintainership, vendor collaboration.</dd>
+</dl></details>
+<details class="cr"><summary><b>RTOS developer</b><span>Designs real-time software on an RTOS, or builds the RTOS itself. L4 on MCUs.</span></summary><dl>
+<dt>What you do</dt><dd>Most jobs: design the task structure, priorities, inter-task communication and timing of an RTOS-based product. Few jobs (RTOS vendors, chip-vendor SDK teams, Zephyr or NuttX maintainers): write schedulers, context-switch ports, interrupt models and safety-certified kernels.</dd>
+<dt>Subjects</dt><dd>Real-time scheduling theory (rate-monotonic, earliest-deadline-first, response-time analysis); synchronisation; priority inversion and inheritance; interrupt latency; static allocation and memory pools; the memory protection unit; tickless idle; SMP and AMP multicore.</dd>
+<dt>Languages</dt><dd>C; assembly for context switching; C++; Python for tools.</dd>
+<dt>Hardware knowledge</dt><dd>The Cortex-M exception model (PendSV, SysTick), memory protection unit, caches on Cortex-M7, timers.</dd>
+<dt>Tools</dt><dd>FreeRTOS, Zephyr (west, Kconfig, devicetree), Eclipse ThreadX, NuttX; SEGGER SystemView, Percepio Tracealyzer; J-Link; Renode or QEMU.</dd>
+<dt>Projects that prove it</dt><dd>A minimal preemptive scheduler for Cortex-M using PendSV; FreeRTOS ported to a new board; a Zephyr application with a custom driver and devicetree overlay; interrupt latency and jitter measured with GPIO toggles and a scope; priority inversion reproduced and fixed.</dd>
+<dt>Interview topics</dt><dd>Task states, preemption, context-switch steps, mutex versus binary semaphore, priority inheritance, deadlock, ISR-safe APIs, stack sizing and overflow detection, tick versus tickless, worst-case execution time.</dd>
+<dt>Junior</dt><dd>Features on an RTOS, debugging races.</dd>
+<dt>Mid-level</dt><dd>Task design and timing analysis for a product, board ports.</dd>
+<dt>Senior</dt><dd>RTOS selection and architecture, safety certification, kernel internals, multicore.</dd>
+</dl></details>
+<details class="cr"><summary><b>Embedded Linux application developer</b><span>Writes the product's software on embedded Linux. L5–L7.</span></summary><dl>
+<dt>What you do</dt><dd>Write user-space applications and services: device control, HMIs, web interfaces, communication services, data logging. Package them into the image and make them robust with watchdogs, restarts and resource limits.</dd>
+<dt>Subjects</dt><dd>Linux system programming (processes, threads, file descriptors, epoll, sockets, signals, pipes, message queues, shared memory, D-Bus); multithreading; modern C++ (RAII, smart pointers, move semantics, STL); design patterns; TCP/IP, UDP and HTTP; JSON and protobuf; SQLite; systemd services; logging; testing.</dd>
+<dt>Languages</dt><dd>C++ (first in many companies), C, Python, shell; QML for Qt interfaces; sometimes Rust or Go.</dd>
+<dt>Hardware knowledge</dt><dd>Hardware reached through kernel interfaces: libgpiod, i2c-dev, serial ports (termios), SocketCAN; awareness of RAM, flash and CPU limits.</dd>
+<dt>Tools</dt><dd>Cross toolchains or a Yocto SDK, CMake, GDB with gdbserver, Valgrind, sanitizers, strace, perf, Wireshark, GoogleTest, Qt Creator, VS Code remote development, Docker.</dd>
+<dt>Projects that prove it</dt><dd>A SocketCAN monitor service with a systemd unit and logging; a Modbus-to-MQTT gateway with TLS; a sensor logger with SQLite and a REST API; a Qt HMI; a service using the systemd watchdog with graceful restart.</dd>
+<dt>Interview topics</dt><dd>fork and exec, threads versus processes, mutexes and condition variables, epoll, blocking and non-blocking sockets, TCP versus UDP, signals, choosing an IPC mechanism, finding memory leaks, C++ (RAII, virtual functions, smart pointers), how user space reaches drivers.</dd>
+<dt>Junior</dt><dd>Features, bug fixes, tests.</dd>
+<dt>Mid-level</dt><dd>Owns services or subsystems, performance and robustness.</dd>
+<dt>Senior</dt><dd>Application architecture, IPC design, update and rollback behaviour, security hardening, mentoring.</dd>
+</dl></details>
+<details class="cr"><summary><b>Middleware / protocol developer</b><span>Implements the communication stacks devices depend on. L6.</span></summary><dl>
+<dt>What you do</dt><dd>Implement and integrate protocol stacks (TCP/IP, Bluetooth LE, CAN, CANopen, J1939, Modbus, OPC UA, MQTT, CoAP, LwM2M), industrial Ethernet (PROFINET, EtherCAT), domain protocols (OCPP, IEC 61850, DLMS/COSEM, ISO 15118, UDS), file systems, OTA clients and secure channels; run conformance and interoperability tests.</dd>
+<dt>Subjects</dt><dd>Networking models (OSI and TCP/IP); protocol design (framing, state machines, timeouts, retries, flow control, CRC); parsing and serialisation; event-driven concurrency; reading RFCs and IEC or ISO standards precisely; TLS and PKI; memory-efficient design.</dd>
+<dt>Languages</dt><dd>C, C++, Python for test tools; sometimes Rust, Go or Java.</dd>
+<dt>Hardware knowledge</dt><dd>Physical-layer awareness: RS-485, CAN transceivers, Ethernet PHYs, wire-level timing.</dd>
+<dt>Tools</dt><dd>Wireshark with custom dissectors, CAN tools (PCAN, Vector), conformance suites, fuzzers, simulators (Modbus test tools, MQTT brokers), scapy, socat, tcpdump.</dd>
+<dt>Projects that prove it</dt><dd>Modbus RTU and TCP master and slave from the specification with full exception handling; a Wireshark dissector for your own protocol; an MQTT client with reconnect, back-off and an offline queue; a framed serial protocol with CRC, retransmission and fuzz tests.</dd>
+<dt>Interview topics</dt><dd>TCP versus UDP, connection states, Nagle's algorithm and keepalive, framing techniques, endianness, CRC versus checksum, state-machine design, timeout and retry strategy, MQTT QoS levels, the TLS handshake, CAN arbitration, Modbus function codes.</dd>
+<dt>Junior</dt><dd>Message handlers, tests, interoperability debugging.</dd>
+<dt>Mid-level</dt><dd>Owns a stack's integration, conformance and performance.</dd>
+<dt>Senior</dt><dd>Protocol architecture, standards committee work, security design, reuse across products.</dd>
+</dl></details>
+<details class="cr"><summary><b>Embedded system architect</b><span>Owns the technical shape of a product. All layers.</span></summary><dl>
+<dt>What you do</dt><dd>Turn product requirements into an architecture: hardware-software partitioning, chip and OS selection, communication, security and update architecture, interfaces, budgets for performance, power and cost, and risk analysis. Review designs and guide teams.</dd>
+<dt>Subjects</dt><dd>Systems engineering (requirements, V-model); every layer broadly and one deeply; trade-off analysis; reliability (MTBF, FMEA); safety concepts (IEC 61508, ISO 26262); threat modelling; BOM cost; lifecycle and obsolescence; clear technical writing.</dd>
+<dt>Languages</dt><dd>Reads all the languages in the stack; SysML or UML for models.</dd>
+<dt>Hardware knowledge</dt><dd>Enough to challenge a schematic review and a power budget.</dd>
+<dt>Tools</dt><dd>Requirements and modelling tools, diagramming, spreadsheets for budgets, evaluation kits for proofs of concept.</dd>
+<dt>Projects that prove it</dt><dd>An architecture document for a product of your own, with alternatives and decision records, a power budget, a BOM estimate, a threat model and an update strategy; leading a cross-layer project.</dd>
+<dt>Interview topics</dt><dd>System design questions ("design a smart meter, an industrial gateway, an EV charger controller"), MCU versus MPU reasoning, partitioning, failure modes, update and security strategy.</dd>
+<dt>Junior</dt><dd>Not an entry role. The usual path is senior engineer, technical lead, architect, principal engineer.</dd>
+<dt>Mid-level</dt><dd>Leads the architecture of one product, reviewed by a senior architect.</dd>
+<dt>Senior</dt><dd>Sets architecture across product lines, technology roadmaps and make-or-buy decisions.</dd>
+</dl></details>
+<details class="cr"><summary><b>Validation and test engineer</b><span>Proves the product works, and keeps proving it. All layers.</span></summary><dl>
+<dt>What you do</dt><dd>Plan tests from requirements, write and automate test cases, build HIL rigs, run system and regression tests, report defects with evidence, support certification. In production-test roles, develop the factory tests.</dd>
+<dt>Subjects</dt><dd>Test theory (V-model, test levels, black-box and white-box testing, boundary values, equivalence classes); requirements traceability; the product domain; protocols; basic electronics and instruments; scripting and CI; statistics for reliability; root-cause analysis.</dd>
+<dt>Languages</dt><dd>Python first; C for unit tests and stubs; shell; Robot Framework; LabVIEW or TestStand in some industries.</dd>
+<dt>Hardware knowledge</dt><dd>Instruments (oscilloscope, multimeter, power supplies, electronic loads, CAN tools), relay and I/O cards, test fixtures such as bed-of-nails.</dd>
+<dt>Tools</dt><dd>pytest, Robot Framework, Jenkins or GitLab CI, LAVA or labgrid, NI TestStand, Vector CANoe, Jira with TestRail or Xray, Wireshark, PyVISA.</dd>
+<dt>Projects that prove it</dt><dd>An automated HIL bench: Python controls a programmable supply over SCPI, drives inputs through a relay board, reads the UART log, checks responses and runs in CI on every firmware build. Add a power-cycle endurance test and fault injection (brown-outs, corrupted updates).</dd>
+<dt>Interview topics</dt><dd>Test design techniques, a test plan for a given feature, reproducing intermittent bugs, automation framework design, Python, protocols, instruments, writing a good defect report.</dd>
+<dt>Junior</dt><dd>Runs tests, writes scripts, reports defects.</dd>
+<dt>Mid-level</dt><dd>Designs the test strategy for features, builds automation and HIL rigs.</dd>
+<dt>Senior</dt><dd>Test architecture, quality strategy, certification ownership, metrics.</dd>
+<dt>Reality check</dt><dd>Not a lesser path. Validation engineers often understand the whole system best, and it is a strong route into architecture.</dd>
+</dl></details>
+
+<h3>Other specialisations worth knowing</h3>
+<div class="grid3">
+<div class="card"><b>Embedded security.</b> Secure boot, PKI, threat modelling, Cyber Resilience Act compliance. Growing fast because of regulation.</div>
+<div class="card"><b>Functional safety.</b> IEC 61508, ISO 26262, IEC 62304: safety cases, FMEA, certified tools and processes.</div>
+<div class="card"><b>Embedded DevOps, build and release.</b> Yocto and CI infrastructure, reproducible builds, SBOMs, device farms.</div>
+<div class="card"><b>HMI and GUI.</b> Qt, LVGL, Slint; usable interfaces on small screens; GPU and display pipelines.</div>
+<div class="card"><b>Edge AI.</b> Model quantisation, TensorFlow Lite Micro (now LiteRT for Microcontrollers), ExecuTorch, NPUs in MCUs and SoCs.</div>
+<div class="card"><b>Motor control and power electronics firmware.</b> Control theory, PWM and ADC timing on DSP-class MCUs; drives, inverters, chargers.</div>
+<div class="card"><b>Wireless connectivity.</b> Bluetooth LE, Wi-Fi, cellular IoT (LTE-M, NB-IoT), Thread and Matter; RF testing.</div>
+<div class="card"><b>Automotive software.</b> AUTOSAR Classic and Adaptive, UDS diagnostics, ISO 26262, ISO/SAE 21434 for cybersecurity.</div>
+<div class="card"><b>Manufacturing test.</b> Factory test software, fixtures, programming and provisioning stations, yield analysis.</div>
+<div class="card"><b>Field application engineer.</b> At a chip vendor, helps customers design its chips into their products. Broad, technical and customer-facing.</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="explore">
+<div class="wrap">
+<h2>Explore by building one product across every layer, then specialise where you enjoyed the debugging</h2>
+<p class="lead">Good engineers are T-shaped: working knowledge across the whole stack (the bar of the T) and real depth in one or two neighbouring layers (the stem). Do not pick a specialisation from a list. Pick it from evidence: the problems you kept thinking about after work.</p>
+<div class="flow">
+<div><b>MCU sensor node</b>STM32 board, I2C sensor, FreeRTOS or Zephyr, Modbus RTU slave</div>
+<div><b>RS-485 link</b>Modbus RTU over a twisted pair</div>
+<div><b>Linux gateway</b>BeagleBone running your own image: Modbus master, SQLite, MQTT client, systemd</div>
+<div><b>Server</b>An MQTT broker and a small dashboard on your laptop</div>
+</div>
+<p class="small">One spine project that mirrors a real product teaches more than many unrelated tutorials. Each probe below adds one layer to it.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Probe</th><th>Build this</th><th>Layer and role it tries out</th><th>Notice whether you</th></tr></thead>
+<tbody>
+<tr><td class="rh">Logic</td><td>A traffic-light state machine and a UART transmitter in Verilog, simulated with Icarus or Verilator; optionally on a small FPGA board</td><td>L1: RTL and FPGA</td><td>enjoy thinking in clocks and parallel hardware</td></tr>
+<tr><td class="rh">Board</td><td>Trace your development board's published schematic: power, clocks, reset, one interface. Then draw a small sensor board in KiCad</td><td>L2: hardware design</td><td>enjoy circuits and measurement</td></tr>
+<tr><td class="rh">Bare metal</td><td>Blink an LED, send UART text and handle a timer interrupt on an STM32 Nucleo using registers only, no HAL</td><td>L3–L4: firmware</td><td>like working from datasheets and registers</td></tr>
+<tr><td class="rh">RTOS and protocol</td><td>Turn the MCU into the Modbus RTU sensor node: one task samples, one serves the protocol, a queue joins them</td><td>L4–L6: firmware and RTOS</td><td>are drawn to timing and concurrency puzzles</td></tr>
+<tr><td class="rh">Boot and BSP</td><td>Build a Buildroot image for a BeagleBone, boot it over the serial console, change the device tree to enable the I2C sensor</td><td>L3–L4: BSP and boot</td><td>like making a whole system come alive</td></tr>
+<tr><td class="rh">Kernel and driver</td><td>Write a kernel module, then an I2C driver for the sensor in the IIO subsystem</td><td>L4: kernel and drivers</td><td>find kernel code a puzzle rather than a chore</td></tr>
+<tr><td class="rh">User space and middleware</td><td>The gateway service: Modbus master, SQLite storage, MQTT over TLS, systemd with a watchdog</td><td>L5–L7: Linux application and middleware</td><td>enjoy software architecture and protocols</td></tr>
+<tr><td class="rh">Validation</td><td>A pytest bench that power-cycles the node, injects bad Modbus frames and checks recovery, run on every commit</td><td>X2: test</td><td>enjoy breaking things systematically</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:20px">
+<div class="card"><h3>A starter kit</h3><ul>
+<li>An STM32 Nucleo board (Cortex-M4 class): cheap, well documented, with a debug probe on the board.</li>
+<li>A BeagleBone Black or BeaglePlay: open documentation and a standard Boot ROM, SPL and U-Boot boot chain.</li>
+<li>A USB logic analyser (8 channels, sigrok-compatible) and a multimeter.</li>
+<li>USB-to-RS-485 and USB-to-CAN adapters; an I2C sensor breakout board such as a BME280.</li>
+<li>Later: a two-channel oscilloscope and a small FPGA board (Lattice iCE40 or Gowin based).</li>
+</ul>
+<p class="small" style="margin:0">A Raspberry Pi is a fine Linux computer, but its boot starts in proprietary firmware rather than the usual Boot ROM, SPL and U-Boot chain, so it is a poor board for learning how boot works.</p>
+</div>
+<div class="card"><h3>Questions to ask yourself after each probe</h3><ul>
+<li>Which bug did I enjoy hunting, and at which layer was its cause?</li>
+<li>Did I prefer instruments on the bench, or code and logs?</li>
+<li>Was I happier at microseconds (interrupts, timing) or at seconds (processes, networks)?</li>
+<li>Do I want to be close to chips (chip vendors) or close to products and customers?</li>
+<li>Which datasheets, standards or source code did I read without being asked?</li>
+</ul>
+<h3>Check the job market yourself</h3>
+<p style="margin:0">Collect 20 current job postings for two or three roles you are considering, in the market where you want to work. Tally the skills, tools and years of experience they ask for, and compare the tally with this map. Where they disagree, the postings win for your market. Repeat every six months.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="path">
+<div class="wrap">
+<h2>A learning sequence from fundamentals to professional level</h2>
+<p class="lead">Thirteen stages. Durations assume about 8 to 10 hours a week alongside a job and are rough. Every stage has a lab on real hardware: practical work runs through the whole course rather than coming last, as Phase 7 did in your plan.</p>
+<ol class="lp">
+<li><div class="st">0<small>1 week</small></div><div><h3>Orientation: this map</h3><p>Place any component, tool or job title on Figure 1. <b>Done when</b> you can explain, for a product you know, which layers it has and who built each one. <span class="tag">Phase 1</span></p></div></li>
+<li><div class="st">1<small>4–6 weeks</small></div><div><h3>Numbers, C for embedded, the Linux shell and Git</h3><p>Binary and hex, two's complement, bitwise operations, fixed point. C: pointers, memory layout, structs and unions, volatile, the compile and link pipeline. <b>Lab:</b> a ring buffer and a register bit-field model in C, with unit tests. <b>Done when</b> you can explain every section in the map file of a small program. <span class="tag">Phase 2</span></p></div></li>
+<li><div class="st">2<small>4–6 weeks</small></div><div><h3>Electronics and digital logic</h3><p>Voltage, current, Ohm's law, RC circuits, diodes, transistors as switches, pull-ups, logic levels; gates, flip-flops, counters, state machines, clocks, setup and hold. <b>Lab:</b> measure a GPIO edge and an RC filter with a logic analyser or scope; simulate a state machine in Verilog. <span class="tag">Phase 2</span></p></div></li>
+<li><div class="st">3<small>4–6 weeks</small></div><div><h3>Computer architecture</h3><p>Fetch, decode, execute; registers; instruction sets (Arm Thumb-2, AArch64, RISC-V); pipelines; caches and the memory hierarchy; buses (AHB, APB, AXI); memory maps; exceptions, interrupts and DMA. <b>Lab:</b> read the disassembly of your own C, single-step instructions in GDB, and follow an interrupt from the pin to its handler. <span class="tag">Phase 2</span></p></div></li>
+<li><div class="st">4<small>8–10 weeks</small></div><div><h3>Microcontroller firmware</h3><p>Startup code, linker scripts, vector table, clock tree, GPIO, timers, UART, SPI and I2C at register level, interrupts, DMA, low power, watchdog; debugging over SWD with GDB. <b>Lab:</b> register-level drivers, a DMA UART with a ring buffer, a boot loader that jumps to an application. <span class="tag">Phase 3</span></p></div></li>
+<li><div class="st">5<small>4–6 weeks, alongside 4</small></div><div><h3>Hardware literacy and bring-up</h3><p>Reading schematics and datasheets, power trees, decoupling, clock and reset circuits, RS-485 and CAN physical layers, PCB basics, a bring-up method. <b>Lab:</b> annotate your development board's schematic and design a small sensor board in KiCad. <span class="tag">Phase 2</span></p></div></li>
+<li><div class="st">6<small>6–8 weeks</small></div><div><h3>Operating-system fundamentals and RTOS</h3><p>Processes and threads, scheduling, context switching, synchronisation, IPC, memory management, virtual memory, system calls; then real-time scheduling, priority inversion and deadlock on an RTOS. <b>Lab:</b> the Modbus RTU sensor node on FreeRTOS or Zephyr; reproduce and fix a priority inversion. <span class="tag">Phase 4</span></p></div></li>
+<li><div class="st">7<small>4–6 weeks</small></div><div><h3>Boot, from reset to init</h3><p>Cortex-M boot and update boot loaders; the Cortex-A chain (Boot ROM, SPL or TF-A, DDR initialisation, OP-TEE, U-Boot); device tree; kernel hand-off; secure boot. <b>Lab:</b> boot a BeagleBone with your own U-Boot over the serial console, break the boot on purpose and recover it. <span class="tag">Phase 3</span></p></div></li>
+<li><div class="st">8<small>10–12 weeks</small></div><div><h3>Embedded Linux platform: kernel, drivers, device tree, build systems</h3><p>Kernel architecture, configuration and cross-compilation, the device model, modules; character, platform, I2C and SPI drivers; interrupts and DMA; device tree bindings and pin mux; Buildroot, then Yocto; root file systems. <b>Lab:</b> an I2C sensor driver with a device tree binding, inside a Yocto image you built. <span class="tag">Phase 4</span></p></div></li>
+<li><div class="st">9<small>6–8 weeks</small></div><div><h3>Linux system and application programming</h3><p>System calls, file descriptors, processes, threads, IPC, sockets, signals, epoll, systemd, logging; C++ for embedded; every path from user space to a driver. <b>Lab:</b> the gateway service with a systemd watchdog, SQLite storage and structured logs. <span class="tag">Phase 5</span></p></div></li>
+<li><div class="st">10<small>6–8 weeks</small></div><div><h3>Middleware and connectivity</h3><p>TCP/IP and UDP, TLS and PKI, MQTT, HTTP and WebSocket, Modbus, CAN and CANopen, protocol design and parsing, OTA update systems, JSON and protobuf. <b>Lab:</b> Modbus master plus MQTT over TLS; A/B OTA updates with a tested rollback. <span class="tag">Phase 5</span></p></div></li>
+<li><div class="st">11<small>6–8 weeks</small></div><div><h3>Professional engineering practice</h3><p>Test levels and HIL, static and dynamic analysis, a debugging method, profiling, reliability (watchdogs, fault handling, power-fail safety), security (threat models, secure boot, SBOMs, the Cyber Resilience Act), functional-safety basics, CI/CD, documentation and design reviews. <b>Lab:</b> a CI pipeline with unit tests, static analysis and a HIL test on real hardware. <span class="tag">Phase 6</span></p></div></li>
+<li><div class="st">12<small>ongoing</small></div><div><h3>Capstone and specialisation</h3><p>Finish the spine project as a product: failure investigations with written reports, an architecture document, a demonstration. Then go deep in the path you chose, using its card above as the syllabus. <span class="tag">Phase 7</span></p></div></li>
+</ol>
+<p class="small" style="margin-top:16px">At this pace, junior-professional breadth with one deeper track takes roughly 12 to 18 months. Stages 4 and 5 overlap, and stages 9 and 10 can run together.</p>
+</div>
+</section>
+
+<section class="band alt" id="check">
+<div class="wrap">
+<h2>Check your understanding before the next chapter</h2>
+<p class="lead">Answer these in your own words, in the chat. Open a hint only if you are stuck; your answers will be reviewed and corrected.</p>
+<ol class="qs">
+<li>A product uses an STM32F4 with FreeRTOS. Which of these exist in it: Boot ROM, boot loader, kernel, device tree, root file system, device drivers? Justify each one.<details><summary>Hint</summary>Look up what the STM32's BOOT0 pin selects, and decide what the FreeRTOS "kernel" actually is.</details></li>
+<li>A colleague says: "Let's choose the processor after the PCB layout is done." What is wrong with that, and what does the PCB designer need from the processor choice?<details><summary>Hint</summary>Think about package and pin count, power rails, the memory interface and heat.</details></li>
+<li>A Linux board prints "Starting kernel ..." and then nothing. Name three possible causes in different layers, and the first thing you would check.<details><summary>Hint</summary>Consider the console settings in bootargs, the device tree blob, the kernel configuration and the DDR.</details></li>
+<li>An I2C temperature sensor returns 0xFF now and then. Give one possible cause at L2, one at L4 and one at L7, and the tool that would confirm each.<details><summary>Hint</summary>Pull-up resistors and bus capacitance; how the driver handles a NACK; when the application reads relative to the sensor's conversion time.</details></li>
+<li>Why can an MCU reach main() microseconds after reset, while a Linux SoC needs several boot stages?<details><summary>Hint</summary>Where does the code live, and which memory works at the moment of reset?</details></li>
+<li>A team must filter 8 channels sampled at 100 million samples per second each, in real time. MCU, MPU, FPGA or ASIC? What would change your answer?<details><summary>Hint</summary>Work out the data rate in bytes per second first, then think about volume and budget.</details></li>
+<li>For a custom board: who writes the Boot ROM, who ports U-Boot, and who writes the device tree?<details><summary>Hint</summary>One of these is not done at your company.</details></li>
+<li>Is "BSP" a layer? Describe what a BSP contains for an MCU product and for an embedded Linux product.<details><summary>Hint</summary>Look at which rows of Figure 1 it touches in each case.</details></li>
+</ol>
+</div>
+</section>
+
+<section class="band" id="glossary">
+<div class="wrap">
+<h2>Glossary of abbreviations on this page</h2>
+<div class="gl">
+<div><b>A/B update</b>: two copies of the system; update the idle one, switch, fall back on failure</div>
+<div><b>ABI</b>: application binary interface</div>
+<div><b>ADC, DAC</b>: analog-to-digital, digital-to-analog converter</div>
+<div><b>AHB, APB, AXI</b>: Arm AMBA on-chip bus protocols</div>
+<div><b>ALU</b>: arithmetic logic unit</div>
+<div><b>AMP, SMP</b>: asymmetric, symmetric multiprocessing</div>
+<div><b>API</b>: application programming interface</div>
+<div><b>ASIC</b>: application-specific integrated circuit</div>
+<div><b>ASSP</b>: application-specific standard product</div>
+<div><b>BOM</b>: bill of materials</div>
+<div><b>BSP</b>: board support package</div>
+<div><b>CAN</b>: Controller Area Network</div>
+<div><b>CDC</b>: clock-domain crossing</div>
+<div><b>CI/CD</b>: continuous integration and delivery</div>
+<div><b>CMSIS</b>: Common Microcontroller Software Interface Standard (Arm)</div>
+<div><b>CPU</b>: central processing unit</div>
+<div><b>CRA</b>: EU Cyber Resilience Act</div>
+<div><b>CRC</b>: cyclic redundancy check</div>
+<div><b>CVE</b>: Common Vulnerabilities and Exposures, a public vulnerability identifier</div>
+<div><b>DDR</b>: double data rate, the DRAM type used with SoCs</div>
+<div><b>DFM, DFT</b>: design for manufacture, design for test (in chips: design for testability)</div>
+<div><b>DMA</b>: direct memory access</div>
+<div><b>DRAM, SRAM</b>: dynamic, static random-access memory</div>
+<div><b>DSP</b>: digital signal processor or processing</div>
+<div><b>DTS, DTSI, DTB</b>: device tree source, include file, compiled blob</div>
+<div><b>DVFS</b>: dynamic voltage and frequency scaling</div>
+<div><b>EMC, EMI</b>: electromagnetic compatibility, interference</div>
+<div><b>eMMC</b>: embedded MultiMediaCard, managed flash storage</div>
+<div><b>ESD</b>: electrostatic discharge</div>
+<div><b>EVT, DVT, PVT</b>: engineering, design, production validation test builds</div>
+<div><b>FAE</b>: field application engineer</div>
+<div><b>FMEA</b>: failure mode and effects analysis</div>
+<div><b>FPGA</b>: field-programmable gate array</div>
+<div><b>GDSII</b>: file format of a chip's final layout</div>
+<div><b>GIC, NVIC</b>: interrupt controllers of Cortex-A and Cortex-M</div>
+<div><b>GPIO</b>: general-purpose input/output</div>
+<div><b>HAL, LL</b>: hardware abstraction layer; low-layer (thin register) drivers</div>
+<div><b>HDL</b>: hardware description language</div>
+<div><b>HIL, SIL</b>: hardware-in-the-loop, software-in-the-loop testing</div>
+<div><b>HLS</b>: high-level synthesis</div>
+<div><b>HMI</b>: human-machine interface</div>
+<div><b>I2C</b>: Inter-Integrated Circuit bus</div>
+<div><b>IIO</b>: Industrial I/O, the Linux subsystem for sensors and converters</div>
+<div><b>IPC</b>: inter-process communication</div>
+<div><b>ISA</b>: instruction set architecture</div>
+<div><b>ISR</b>: interrupt service routine</div>
+<div><b>JTAG</b>: Joint Test Action Group debug and test port (IEEE 1149.1)</div>
+<div><b>LDO</b>: low-dropout linear regulator</div>
+<div><b>LTS</b>: long-term support</div>
+<div><b>LUT</b>: look-up table, the FPGA logic element</div>
+<div><b>MCU, MPU</b>: microcontroller unit, microprocessor unit (MPU also: memory protection unit)</div>
+<div><b>MMU</b>: memory management unit</div>
+<div><b>MQTT</b>: lightweight publish/subscribe messaging protocol</div>
+<div><b>NPU</b>: neural processing unit</div>
+<div><b>NRE</b>: non-recurring engineering cost</div>
+<div><b>OCPP</b>: Open Charge Point Protocol, used between EV chargers and their back ends</div>
+<div><b>OP-TEE</b>: Open Portable Trusted Execution Environment</div>
+<div><b>OTA</b>: over-the-air update</div>
+<div><b>PCB</b>: printed circuit board</div>
+<div><b>PHY</b>: physical-layer transceiver chip</div>
+<div><b>PKI</b>: public key infrastructure</div>
+<div><b>PLL</b>: phase-locked loop</div>
+<div><b>PMIC</b>: power-management integrated circuit</div>
+<div><b>POSIX</b>: Portable Operating System Interface, the Unix API standard</div>
+<div><b>PSA</b>: Arm Platform Security Architecture</div>
+<div><b>PWM</b>: pulse-width modulation</div>
+<div><b>QSPI</b>: quad serial peripheral interface, a fast flash interface</div>
+<div><b>RISC, CISC</b>: reduced, complex instruction set computer</div>
+<div><b>RTL</b>: register-transfer level</div>
+<div><b>RTOS</b>: real-time operating system</div>
+<div><b>SBOM</b>: software bill of materials</div>
+<div><b>SI, PI</b>: signal integrity, power integrity</div>
+<div><b>SoC</b>: system on chip</div>
+<div><b>SoM, SBC</b>: system on module, single-board computer</div>
+<div><b>SPI</b>: Serial Peripheral Interface</div>
+<div><b>SPL</b>: Secondary Program Loader, U-Boot's first stage</div>
+<div><b>STA</b>: static timing analysis</div>
+<div><b>SWD</b>: Serial Wire Debug, Arm's two-pin debug port</div>
+<div><b>TEE</b>: trusted execution environment</div>
+<div><b>TF-A, TF-M</b>: Trusted Firmware for Arm A-profile and M-profile cores</div>
+<div><b>TLS</b>: Transport Layer Security</div>
+<div><b>TPM</b>: Trusted Platform Module</div>
+<div><b>UART</b>: universal asynchronous receiver-transmitter</div>
+<div><b>UVM</b>: Universal Verification Methodology</div>
+<div><b>VLSI</b>: very-large-scale integration</div>
+<div><b>XIP</b>: execute in place, running code directly from flash</div>
+</div>
+</div>
+</section>
+
+<section class="band end" id="sources">
+<div class="wrap">
+<h2>Sources for the dated facts</h2>
+<p class="small">Checked on 11 December 2026. Anything not cited is long-standing engineering practice from vendor documentation and industry experience.</p>
+<ol class="src">
+<li id="s1">LWN.net, "The end of the kernel Rust experiment", December 2025. <a href="https://lwn.net/Articles/1049831/">lwn.net/Articles/1049831</a></li>
+<li id="s2">heise online, "Linux kernel: Rust support officially approved", December 2025. <a href="https://heise.de/-11109808">heise.de/-11109808</a></li>
+<li id="s3">Yocto Project, "Release notes for 6.0 (wrynose)". <a href="https://docs.yoctoproject.org/6.0/migration-guides/release-notes-6.0.html">docs.yoctoproject.org</a></li>
+<li id="s4">CNX Software, "Yocto Project 6.0 Wrynose released with Linux 6.18 LTS", 14 May 2026. <a href="https://www.cnx-software.com/2026/05/14/yocto-project-6-0-wrynose-released-with-linux-6-18-lts/">cnx-software.com</a></li>
+<li id="s5">Zephyr Project, release notes and schedule. <a href="https://docs.zephyrproject.org/latest/releases/index.html">docs.zephyrproject.org</a></li>
+<li id="s6">Canonical, Zephyr LTS announcement. <a href="https://canonical.com/blog/zephyr-lts-announcement">canonical.com</a></li>
+<li id="s7">European Commission, "Cyber Resilience Act: reporting obligations". <a href="https://digital-strategy.ec.europa.eu/en/policies/cra-reporting">digital-strategy.ec.europa.eu</a></li>
+<li id="s8">European Commission, "Safer and more secure digital products", 11 September 2026. <a href="https://commission.europa.eu/news-and-media/news/safer-and-more-secure-digital-products-2026-09-11_en">commission.europa.eu</a></li>
+<li id="s9">KiCad, "Version 10.0.0 Released", March 2026. <a href="https://www.kicad.org/blog/2026/03/Version-10.0.0-Released/">kicad.org</a></li>
+<li id="s10">Renesas, "Renesas Completes Acquisition of Altium", 1 August 2024. <a href="https://www.renesas.com/en/about/newsroom/renesas-completes-acquisition-altium">renesas.com</a></li>
+<li id="s11">ST Community, "New STM32CubeIDE for Visual Studio Code: from pre-release to official release", October 2025. <a href="https://community.st.com/t5/developer-news/new-stm32cubeide-for-visual-studio-code-from-prerelease-to/ba-p/846896">community.st.com</a></li>
+<li id="s12">RISC-V International, "RISC-V Announces Ratification of the RVA23 Profile Standard", October 2024. <a href="https://riscv.org/blog/risc-v-announces-ratification-of-the-rva23-profile-standard/">riscv.org</a></li>
+<li id="s13">Microsoft Tech Community, "Azure RTOS transition to open source is now complete" (Eclipse ThreadX, MIT licence), 2024. <a href="https://techcommunity.microsoft.com/blog/iotblog/azure-rtos-transition-to-open-source-is-now-complete/4105027">techcommunity.microsoft.com</a></li>
+<li id="s14">JetBrains, "The State of Embedded Development 2025". <a href="https://lp.jetbrains.com/the-state-of-embedded-2025">lp.jetbrains.com</a></li>
+<li id="s15">Perforce, "2026 State of Automotive Software Development": development teams. <a href="https://www.perforce.com/resources/sca/2026-state-automotive-software-development-report/development-teams">perforce.com</a></li>
+<li id="s16">STMicroelectronics, STM32N6x7 product page. <a href="https://st.com/en/microcontrollers-microprocessors/stm32n6x7.html">st.com</a></li>
+<li id="s17">It's FOSS, "Linux Kernel 6.12 Release Adds Real-Time Capability". <a href="https://itsfoss.com/news/linux-kernel-6-12/">itsfoss.com</a></li>
+<li id="s18">Thomas-Krenn wiki, "Linux longterm kernel versions"; the authoritative list is kernel.org's releases page. <a href="https://www.thomas-krenn.com/en/wiki/Linux_longterm_kernel_versions">thomas-krenn.com</a>, <a href="https://www.kernel.org/category/releases.html">kernel.org</a></li>
+</ol>
+<p class="small">Next: once the self-check is answered, we choose the first deep chapter together.</p>
+</div>
+</section>
+</body>
+</html>
