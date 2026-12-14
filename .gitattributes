@@ -1,0 +1,27 @@
+# Everything in this repo is built and run on Linux (WSL2 / Ubuntu / the target board).
+# Force LF line endings on checkout, overriding the Windows-wide core.autocrlf=true.
+# CRLF breaks Bash ("$'\r': command not found", bad shebang) and Make ("missing separator").
+* text=auto eol=lf
+
+# Windows-only scripts, if any are ever added, keep CRLF.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binary artifacts: never touch their bytes.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.dtb  binary
+*.dtbo binary
+*.bin  binary
+*.img  binary
+*.ko   binary
+*.o    binary
+*.zip  binary
+*.gz   binary
+*.xz   binary
+*.sr   binary
